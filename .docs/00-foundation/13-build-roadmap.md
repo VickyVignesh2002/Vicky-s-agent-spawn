@@ -16,7 +16,7 @@ Status: updated on 1 January 2027 after you chose agents without an app.
 | LangSmith plugin | Installed for this project. Not tested, because it needs your key. |
 | Open-source skills | Copied and scanned |
 
-One task, a cited answer in R2, has been run from start to end. The other 128 tasks have not been run yet.
+Four of the 129 tasks have been tried: a cited answer in R2, a mail brief in P3, a clean-up plan in P4 that was not applied, and the news part of the digest in P5. The [run book](../../RUNBOOK.md) lists the status of each module.
 
 ## Next, in this order
 
