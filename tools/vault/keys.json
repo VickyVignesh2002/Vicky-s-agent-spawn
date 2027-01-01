@@ -6,5 +6,6 @@
   "OPENROUTER_API_KEY": "OpenRouter",
   "LANGSMITH_API_KEY": "LangSmith",
   "ADZUNA_APP_ID": "Adzuna app ID",
-  "ADZUNA_APP_KEY": "Adzuna app key"
+  "ADZUNA_APP_KEY": "Adzuna app key",
+  "HF_TOKEN": "Hugging Face"
 }

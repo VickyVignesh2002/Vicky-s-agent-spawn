@@ -102,6 +102,15 @@ html{scroll-padding-bottom:110px}
   <label for="k-OPENROUTER_API_KEY">Key</label>
   <div class="row"><input id="k-OPENROUTER_API_KEY" name="OPENROUTER_API_KEY" type="password" autocomplete="off" spellcheck="false" placeholder="Paste the key"><button type="button" class="quiet remove" hidden>Remove</button></div>
 </article>
+<article class="key" data-key="HF_TOKEN">
+  <header><h3>Hugging Face</h3><span class="tag">Free for downloads</span><span class="state" role="status">Not checked</span></header>
+  <p>For downloading models. Running models on their servers needs a payment card, so the agents do not use that.</p>
+  <ol><li>Open <b>Access Tokens</b>.</li><li>Create a token with the type <b>Read</b>. It starts with <code>hf_</code>.</li></ol>
+  <p class="data"><b>What it may receive:</b> Nothing of yours. It only reads.</p>
+  <p><a href="https://huggingface.co/settings/tokens" target="_blank" rel="noopener noreferrer">Open Hugging Face tokens</a></p>
+  <label for="k-HF_TOKEN">Key</label>
+  <div class="row"><input id="k-HF_TOKEN" name="HF_TOKEN" type="password" autocomplete="off" spellcheck="false" placeholder="Paste the key"><button type="button" class="quiet remove" hidden>Remove</button></div>
+</article>
 <article class="key" data-key="LANGSMITH_API_KEY">
   <header><h3>LangSmith</h3><span class="tag">Free: 5,000 traces a month</span><span class="state" role="status">Not checked</span></header>
   <p>Shows each agent step, for finding mistakes. It is off until you start with <code>--trace</code>.</p>
@@ -187,7 +196,7 @@ if(!token){
       all('.key input').forEach(i=>{if(d.saved.includes(i.name)) i.value='';});
       dirty=d.problems.length>0;
       say(d.problems.length?'Some items were not saved. '+d.problems.join('. '):'Saved.'+(d.saved.length?' Keys stored: '+d.saved.length+'.':''));
-    }catch(e){say('Not saved: '+e.message+'. Is the terminal still open?');}
+    }catch(e){say('Not saved, but your text is still here. Keep this tab open. Run .\\hive inputs again and copy your text to the new page. ('+e.message+')');}
     $('#save').disabled=false;
   };
   all('.remove').forEach(b=>b.onclick=async()=>{const c=b.closest('.key');

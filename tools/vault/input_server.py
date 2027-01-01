@@ -40,7 +40,7 @@ def save(data):
     if isinstance(answers, dict):
         clean = {str(k)[:60]: str(v).strip()[:4000] for k, v in answers.items()}
         hit = [k for k, v in clean.items() if {"API key", "private key"} & set(find_secrets(v))
-               or any(w in v.lower() for w in ("-----begin", "nvapi-", "gsk_", "lsv2_", "sk-or-"))]
+               or any(w in v.lower() for w in ("-----begin", "nvapi-", "gsk_", "lsv2_", "sk-or-", "hf_"))]
         if hit:
             problems.append("These answers look like keys and were not saved: " + ", ".join(hit))
         merged = {**read_profile(), **{k: v for k, v in clean.items() if k not in hit}}

@@ -2,6 +2,7 @@ import datetime
 import json
 import pathlib
 import re
+import subprocess
 import sys
 import threading
 import urllib.error
@@ -468,3 +469,28 @@ def test_glm_session_does_not_load_personal_claude_data(monkeypatch, tmp_path):
 @pytest.mark.parametrize("key", ["AQ." + "Ab8RN6Jj" * 6, "0123456789abcdef" * 2 + ".Ab1Cd2Ef3Gh4Ij5K"])
 def test_new_key_shapes_are_recognised(key):
     assert ask.find_secrets(f"my key is {key}") == ["API key"]
+
+
+@pytest.mark.parametrize("script", sorted(p.relative_to(ROOT).as_posix() for p in (ROOT / "tools").glob("*/*.py")
+                                          if p.name != "__init__.py"))
+def test_script_loads_when_started_directly(script):
+    """`python tools/x/y.py` puts tools/x first on the path, unlike pytest. `hive inputs` broke that way."""
+    path = ROOT / script
+    code = "import runpy,sys; sys.path[0]=sys.argv[1]; runpy.run_path(sys.argv[2], run_name='loaded')"
+    r = subprocess.run([sys.executable, "-c", code, str(path.parent), str(path)], capture_output=True, text=True, cwd=ROOT)
+    assert r.returncode == 0, r.stderr
+
+
+def test_trace_uses_the_langsmith_region_from_the_profile(monkeypatch):
+    vault.put("LANGSMITH_API_KEY", "lsv2_test")
+    monkeypatch.setattr(launch, "profile", lambda: {"langsmith_endpoint": "https://aws.api.smith.langchain.com/"})
+    assert launch.build("claude", trace=True)[1]["LANGSMITH_ENDPOINT"] == "https://aws.api.smith.langchain.com"
+    monkeypatch.setattr(launch, "profile", lambda: {})
+    assert launch.build("claude", trace=True)[1]["LANGSMITH_ENDPOINT"] == "https://api.smith.langchain.com"
+    monkeypatch.setattr(launch, "profile", lambda: {"langsmith_endpoint": "https://evil.example/api.smith.langchain.com"})
+    with pytest.raises(SystemExit):
+        launch.build("claude", trace=True)
+
+
+def test_hugging_face_keys_are_found_as_secrets():
+    assert ask.find_secrets("token hf_" + "a" * 34) == ["API key"]

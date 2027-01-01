@@ -23,9 +23,9 @@ Agents exist only while a task runs. Nothing runs in the background, and nothing
 | Specialist roles | 132 ready, as role files that the workers read |
 | Commands | 21 ready: 19 modules, `/hive` and `/hive-model` |
 | Engines | Claude Code and GLM work. Codex is not installed yet. |
-| Helper models | The local model, Groq, NVIDIA and Gemini work for text. NVIDIA's image model did not answer. |
-| Memory | Ready, separate for each module |
-| Langflow and LangSmith | Installed and optional. LangSmith needs a key. |
+| Helper models | Best in a test with 16 real texts: Gemini and the local model, 15 of 16 right. Groq is good until its free limit. OpenRouter and NVIDIA's large model work for text. The free image models did not answer. Hugging Face is for downloads only. |
+| Memory | Ready, separate for each module. The right note came first in 8 of 12 test questions, so check what it finds. |
+| Langflow and LangSmith | Installed and optional. LangSmith works when you start with `--trace`. Use it for public work only. |
 | Schedules and backups | Nothing automatic yet |
 
 ### Modules
@@ -37,10 +37,10 @@ Agents exist only while a task runs. Nothing runs in the background, and nothing
 | P1 AI dashboard | `/hive-dashboard` | Yes | Not yet |
 | P2 Finance and subscriptions | `/hive-finance` | After you add a bank statement as CSV or PDF | Not yet |
 | P3 Email assistant | `/hive-email` | Yes, with the Gmail connector | Mail brief, read only |
-| P4 File organizer | `/hive-files` | Yes, for Downloads | Clean-up plan, not applied |
+| P4 File organizer | `/hive-files` | Yes, for Downloads | Clean-up with undo, space check, duplicates |
 | P5 Morning digest | `/hive-digest` | Yes. Meetings need the Google Calendar sign-in. Audio and video are not installed. | News part of the digest |
 | P6 Content studio | `/hive-content` | Yes, better with your topics and writing samples | Not yet |
-| P7 Hiring | `/hive-jobs` | After you give job titles and countries | Not yet |
+| P7 Hiring | `/hive-jobs` | Yes, after you give job titles and countries | Find jobs |
 | P8 Survey and interview | `/hive-interview` | Yes, in text. Voice is not installed. | Not yet |
 | P9 Stock research and paper trading | `/hive-stocks` | Yes, for research and paper trades. Indian prices need a Claude session. | Not yet |
 | W1 Meeting strategist | `/hive-meeting` | Yes. Calendar reading needs a sign-in. | Not yet |

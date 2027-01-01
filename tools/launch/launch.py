@@ -4,6 +4,7 @@ import datetime
 import json
 import os
 import pathlib
+import re
 import secrets
 import shutil
 import subprocess
@@ -51,10 +52,22 @@ def local_model():
     return cfg["providers"]["local"]["models"]["small"]
 
 
+def profile():
+    own = ROOT / "config" / "profile.local.yaml"
+    return (yaml.safe_load(own.read_text(encoding="utf-8")) or {}) if own.exists() else {}
+
+
+def langsmith_endpoint():
+    """A LangSmith key works in one region only. The region is set in the profile."""
+    url = str(profile().get("langsmith_endpoint") or "https://api.smith.langchain.com").rstrip("/")
+    if not re.fullmatch(r"https://(?:[a-z]+\.)?api\.smith\.langchain\.com", url):
+        sys.exit("langsmith_endpoint in config/profile.local.yaml is not a LangSmith address.")
+    return url
+
+
 def glm_days_left(today=None):
     cfg = yaml.safe_load((ROOT / "config" / "models.yaml").read_text(encoding="utf-8"))
-    own = ROOT / "config" / "profile.local.yaml"
-    mine = (yaml.safe_load(own.read_text(encoding="utf-8")) or {}) if own.exists() else {}
+    mine = profile()
     end = datetime.date.fromisoformat(str(mine.get("glm_plan_until") or cfg["engines"]["glm"]["until"]))
     return (end - (today or datetime.date.today())).days
 
@@ -84,6 +97,7 @@ def build(engine, trace=False):
         key = need("LANGSMITH_API_KEY")
         env["TRACE_TO_LANGSMITH"] = "true"
         env["LANGSMITH_CODEX_API_KEY" if "codex" in cmd[0] else "CC_LANGSMITH_API_KEY"] = key
+        env["LANGSMITH_ENDPOINT"] = langsmith_endpoint()
     return cmd, env
 
 
