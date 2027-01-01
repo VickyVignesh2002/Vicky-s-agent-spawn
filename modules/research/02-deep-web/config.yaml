@@ -1,0 +1,21 @@
+# Settings for R2 Deep web research
+enabled: true
+gate: G2                       # G3 for due diligence
+privacy: public
+default_type: memo             # memo, brief, due_diligence, market_entry, trend, policy
+depth:
+  quick:  { rounds: 1, pages: 10 }
+  normal: { rounds: 3, pages: 30 }
+  deep:   { rounds: 5, pages: 80 }
+default_depth: normal
+stop_when:
+  rounds_with_little_new: 2
+  little_new_means_claims_below: 3
+sources:
+  prefer: [official, primary, academic]
+  block: []
+  languages: [en]
+  max_age_months: 24           # older pages count less
+min_independent_sources: 2     # needed for the cross_checked label
+countries: [India, Oman]
+max_parallel_agents: 3

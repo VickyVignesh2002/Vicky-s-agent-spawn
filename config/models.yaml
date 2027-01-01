@@ -1,0 +1,57 @@
+# Which model does which job. Keys are NOT stored here. See input.html.
+# Say "use nvidia for this" in chat, or change `mode` below.
+
+mode: auto            # auto, or a provider name from the list: local, groq, nvidia, gemini, openrouter
+
+# Where you work (the main engine). Start with:  hive claude | hive glm | hive codex | hive codex-local
+engines:
+  claude:      { note: "Your Claude subscription. Best quality. Default." }
+  glm:         { note: "GLM coding plan inside Claude Code. Use until the plan ends.", until: "2027-03-27", privacy: [public] }
+  codex:       { note: "Codex with your ChatGPT sign-in." }
+  codex-glm:   { note: "Codex with the GLM coding plan.", until: "2027-03-27", privacy: [public] }
+  codex-local: { note: "Codex with a local Ollama model. Free, weaker." }
+
+# Helpers for small jobs, called by tools/models/ask.py
+providers:
+  local:
+    base_url: http://127.0.0.1:11434/v1
+    key: null
+    privacy: [public, private, work]
+    models: { small: "qwen3.5:2b", vision: "qwen3.5:2b", embed: "bge-m3" }   # names with "cloud" are refused, they leave the laptop
+    extra: { reasoning_effort: none }   # short answers, no long thinking
+  groq:
+    base_url: https://api.groq.com/openai/v1
+    key: GROQ_API_KEY
+    privacy: [public]
+    models: { small: "openai/gpt-oss-20b", large: "openai/gpt-oss-120b" }
+  nvidia:
+    base_url: https://integrate.api.nvidia.com/v1
+    key: NVIDIA_API_KEY
+    privacy: [public]
+    models: { small: "nvidia/nemotron-3.5-lightning-30b-a3b", large: "nvidia/nemotron-3-ultra-550b-a55b", vision: "nvidia/nemotron-3.5-super-vl-120b-a12b" }
+  gemini:
+    base_url: https://generativelanguage.googleapis.com/v1beta/openai
+    key: GEMINI_API_KEY
+    privacy: [public]         # Google says free-tier content improves its products
+    models: { small: "gemini-3.1-flash-lite", large: "gemini-3.5-flash-lite", vision: "gemini-3.5-flash-lite" }
+  openrouter:
+    base_url: https://openrouter.ai/api/v1
+    key: OPENROUTER_API_KEY
+    privacy: [public]
+    models: { small: "nvidia/nemotron-3.5-lightning:free", large: "nvidia/nemotron-3-ultra-550b-a55b:free", vision: "google/gemma-4-31b-it:free" }
+  glm:
+    coding_tools_only: true   # the plan's rules allow Claude Code, Codex, ZCode and similar tools only
+    key: GLM_API_KEY
+
+# Job type -> size of model and order to try in auto mode
+tasks:
+  classify:  { size: small,  order: [local, groq, nvidia, openrouter, gemini] }
+  extract:   { size: small,  order: [local, groq, nvidia, openrouter, gemini] }
+  summarize: { size: small,  order: [groq, nvidia, local, openrouter, gemini] }
+  draft:     { size: large,  order: [nvidia, groq, openrouter, gemini, local] }
+  critique:  { size: large,  order: [nvidia, openrouter, groq, gemini, local] }
+  vision:    { size: vision, order: [local, nvidia, gemini, openrouter] }
+
+limits:
+  max_input_chars: 60000
+  timeout_seconds: 120

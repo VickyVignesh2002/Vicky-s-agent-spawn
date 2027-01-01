@@ -1,0 +1,26 @@
+# Settings for R3 Radar
+enabled: true
+gate: G1
+privacy: public
+alerts:
+  instant_score: 85            # shown first
+  digest_score: 40             # sent to P5, lower scores go under minor
+  max_instant_per_day: 5
+crawl:
+  respect_robots: true         # do not turn off
+  min_minutes_per_site: 60
+  max_pages_per_run: 200
+keep_snapshots_days: 180       # older copies are listed for you, not deleted
+region: Oman                   # where prices are seen from
+watches: []                    # example below
+# - id: agent-routing-papers
+#   type: publication
+#   query: "LLM agent routing"
+#   every: daily
+#   send_to: [r1, p5]
+# - id: example-pricing
+#   type: page
+#   url: "https://example.com/pricing"
+#   watch_for: [price, plan, limit]
+#   every: daily
+#   send_to: [w4]

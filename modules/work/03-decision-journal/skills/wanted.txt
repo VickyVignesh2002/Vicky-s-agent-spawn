@@ -1,0 +1,7 @@
+wsh: architecture-decision-records
+wsh: signed-audit-trails-recipe
+kwp: engineering/architecture
+ali: decision-logger
+ali: postmortem
+ali: stress-test
+ali: challenge

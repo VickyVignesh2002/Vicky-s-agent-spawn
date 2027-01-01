@@ -1,0 +1,18 @@
+# Settings for R1 Literature review
+enabled: true
+gate: G2
+privacy: public
+sources: [arxiv, pubmed, biorxiv]
+years: { from: 2022, to: null }
+languages: [en]
+include_preprints: true        # always marked in the table
+screening:
+  double_screen: true          # two separate decisions for each paper
+  unsure: ask_me               # or: keep
+  max_papers: 300
+table_columns: [aim, method, data, metric, result, limits]
+citation_trail_depth: 1
+retraction_check: true
+export: [bibtex, csv]
+living_review: false           # true offers a watch in R3
+max_parallel_agents: 3

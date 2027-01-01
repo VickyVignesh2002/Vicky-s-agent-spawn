@@ -1,0 +1,20 @@
+# Settings for P5 Morning digest
+enabled: true
+privacy: private             # searches use public topics only
+gate: G1                     # G2 for the top 3 news items
+length:
+  read_minutes: 4
+sections: [top3, calendar, mail, ai_news, tech, market, radar, papers, one_idea, follow_up]
+topics:
+  - { name: "AI models and agents", weight: 3 }
+  - { name: "Computer vision", weight: 2 }
+  - { name: "Industrial safety AI", weight: 2 }
+sources:
+  add: []
+  block: []
+audio:
+  enabled: false             # turn on after Kokoro is installed
+  minutes: 6
+video:
+  enabled: false             # turn on after HyperFrames is installed
+  max_seconds: 90

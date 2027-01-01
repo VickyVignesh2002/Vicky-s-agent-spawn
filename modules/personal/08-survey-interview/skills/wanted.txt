@@ -1,0 +1,6 @@
+kwp: design/user-research
+kwp: design/research-synthesis
+kwp: product-management/synthesize-research
+mkt: customer-research
+ali: interview-mapper
+ali: ux-researcher-designer

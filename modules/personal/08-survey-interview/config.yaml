@@ -1,0 +1,19 @@
+# Settings for P8 Survey and interview
+enabled: true
+gate: G2                     # practice feedback uses G1
+privacy: private
+mock_interview:
+  voice: false               # turn on after Kokoro and faster-whisper are installed
+  questions: 8
+  style: realistic           # friendly, realistic or tough
+  feedback: after_each       # after_each or at_the_end
+synthetic:
+  enabled: true
+  respondents: 5
+  label: "SIMULATED, NOT EVIDENCE"   # cannot be removed
+recordings:
+  require_consent: true      # cannot be turned off for other people
+  delete_audio_after_days: 30
+minimum_people_for_percentages: 30
+approval:
+  A2: ask                    # sending a survey, recording another person, sharing findings

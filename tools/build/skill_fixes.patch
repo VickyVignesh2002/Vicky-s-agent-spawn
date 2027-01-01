@@ -1,0 +1,258 @@
+diff --git a/modules/research/01-literature-review/skills/sci-citation-management/scripts/_common.py b/modules/research/01-literature-review/skills/sci-citation-management/scripts/_common.py
+index 645d6be..3acd0bf 100644
+--- a/modules/research/01-literature-review/skills/sci-citation-management/scripts/_common.py
++++ b/modules/research/01-literature-review/skills/sci-citation-management/scripts/_common.py
+@@ -23,8 +23,13 @@ import re
+ import sys
+ import unicodedata
+ from collections import OrderedDict
++from pathlib import Path
+ from typing import Dict, List, Optional
+ 
++# Changed in this project: see tools/build/skill_fixes.patch
++sys.path.insert(0, str(Path(__file__).resolve().parents[6] / 'tools' / 'gate'))
++import tex_clean  # noqa: E402
++
+ # Field order used when rendering. Anything not listed keeps its input order
+ # and is appended after these.
+ FIELD_ORDER = [
+@@ -192,12 +197,17 @@ def parse_bibtex_file(filepath: str) -> List[Dict]:
+         return []
+ 
+ 
+-def render_entry(entry_type: str, key: str, fields: Dict[str, str]) -> str:
++def render_entry(entry_type: str, key: str, fields: Dict[str, str], trusted: bool = False) -> str:
+     """Render one entry with fields in a stable order and aligned values.
+ 
+     Empty values are dropped, so callers can pass a dictionary built from
+     metadata that may or may not have been populated.
++
++    Values are cleaned unless `trusted` is set. Set it only for the user's own file.
+     """
++    if not trusted:
++        entry_type, key = tex_clean.entry_type(entry_type), tex_clean.entry_key(key)
++        fields = {name: tex_clean.clean(value) for name, value in fields.items() if value}
+     present = OrderedDict()
+     for name in FIELD_ORDER:
+         value = fields.get(name)
+diff --git a/modules/research/01-literature-review/skills/sci-citation-management/scripts/doi_to_bibtex.py b/modules/research/01-literature-review/skills/sci-citation-management/scripts/doi_to_bibtex.py
+index f641272..dcb369e 100644
+--- a/modules/research/01-literature-review/skills/sci-citation-management/scripts/doi_to_bibtex.py
++++ b/modules/research/01-literature-review/skills/sci-citation-management/scripts/doi_to_bibtex.py
+@@ -14,6 +14,7 @@ from typing import Optional, List
+ from urllib.parse import quote, unquote
+ 
+ from _common import citation_key, parse_bibtex, render_entry
++import safe_fetch  # found through _common
+ 
+ class DOIConverter:
+     """Convert DOIs to BibTeX through their registration agency."""
+@@ -48,9 +49,10 @@ class DOIConverter:
+         }
+         
+         try:
+-            response = self.session.get(url, headers=headers, timeout=15)
++            # A DOI owner decides where doi.org redirects, so the target is checked.
++            response = safe_fetch.fetch(url, headers)
+             
+-            if response.status_code == 200:
++            if response.status == 200:
+                 bibtex = response.text.strip()
+                 entries = parse_bibtex(bibtex)
+                 if len(entries) != 1:
+@@ -61,17 +63,17 @@ class DOIConverter:
+                 key = citation_key(fields.get('author', ''), fields.get('year', ''), fields.get('title', ''))
+                 entry_type = 'misc' if entry['type'] in ('data', 'dataset') else entry['type']
+                 return render_entry(entry_type, key, fields)
+-            elif response.status_code == 404:
++            elif response.status == 404:
+                 print(f'Error: DOI not found: {doi}', file=sys.stderr)
+                 return None
+             else:
+-                print(f'Error: Failed to retrieve BibTeX for {doi} (status {response.status_code})', file=sys.stderr)
++                print(f'Error: Failed to retrieve BibTeX for {doi} (status {response.status})', file=sys.stderr)
+                 return None
+                 
+-        except requests.exceptions.Timeout:
++        except TimeoutError:
+             print(f'Error: Request timeout for DOI: {doi}', file=sys.stderr)
+             return None
+-        except requests.exceptions.RequestException as e:
++        except (OSError, ValueError) as e:
+             print(f'Error: Request failed for {doi}: {e}', file=sys.stderr)
+             return None
+     
+diff --git a/modules/research/01-literature-review/skills/sci-citation-management/scripts/extract_metadata.py b/modules/research/01-literature-review/skills/sci-citation-management/scripts/extract_metadata.py
+index d3c3a7e..a8ea35c 100644
+--- a/modules/research/01-literature-review/skills/sci-citation-management/scripts/extract_metadata.py
++++ b/modules/research/01-literature-review/skills/sci-citation-management/scripts/extract_metadata.py
+@@ -23,6 +23,7 @@ from _common import (  # noqa: E402
+     protect_title,
+     render_entry,
+ )
++import safe_fetch  # noqa: E402  (found through _common)
+ 
+ class MetadataExtractor:
+     """Extract metadata from various sources and generate BibTeX."""
+@@ -538,12 +539,12 @@ class MetadataExtractor:
+         than scraping the page itself, and it fails honestly when absent.
+         """
+         try:
+-            response = self.session.get(url, timeout=15)
+-            if response.status_code != 200:
+-                print(f'Error: URL returned status {response.status_code}: {url}', file=sys.stderr)
++            page = safe_fetch.fetch(url, {'User-Agent': self.session.headers['User-Agent']}, limit=200000)
++            if page.status != 200:
++                print(f'Error: URL returned status {page.status}: {url}', file=sys.stderr)
+                 return None
+ 
+-            head = response.text[:200000]
++            head = page.text
+             patterns = [
+                 r'<meta[^>]+name=["\'](?:citation_doi|DC\.Identifier|dc\.identifier)["\'][^>]+content=["\']([^"\']+)["\']',
+                 r'<meta[^>]+content=["\']([^"\']+)["\'][^>]+name=["\'](?:citation_doi|DC\.Identifier|dc\.identifier)["\']',
+@@ -560,7 +561,7 @@ class MetadataExtractor:
+             print(f'Error: No DOI found in page metadata for {url}', file=sys.stderr)
+             return None
+ 
+-        except requests.exceptions.RequestException as e:
++        except (OSError, ValueError) as e:
+             print(f'Error fetching {url}: {e}', file=sys.stderr)
+             return None
+ 
+diff --git a/modules/research/01-literature-review/skills/sci-citation-management/scripts/format_bibtex.py b/modules/research/01-literature-review/skills/sci-citation-management/scripts/format_bibtex.py
+index dd05a9f..14836a4 100644
+--- a/modules/research/01-literature-review/skills/sci-citation-management/scripts/format_bibtex.py
++++ b/modules/research/01-literature-review/skills/sci-citation-management/scripts/format_bibtex.py
+@@ -25,12 +25,15 @@ from _common import (  # noqa: E402
+     parse_bibtex_file,
+     render_entry,
+ )
++import tex_clean  # noqa: E402  (found through _common)
+ 
+ 
+ class BibTeXFormatter:
+     """Format and clean BibTeX entries."""
+ 
+-    def __init__(self):
++    def __init__(self, trusted: bool = False):
++        # Entries often come from the web, so they are cleaned unless the user opts out.
++        self.trusted = trusted
+         # Standard field order for readability
+         self.field_order = list(FIELD_ORDER)
+ 
+@@ -56,7 +59,14 @@ class BibTeXFormatter:
+         Returns:
+             Formatted BibTeX string
+         """
+-        return render_entry(entry['type'], entry['key'], entry['fields'])
++        if not self.trusted:
++            changed = [name for name, value in entry['fields'].items() if value and tex_clean.clean(value) != str(value).strip()]
++            if tex_clean.entry_type(entry['type']) != entry['type']:
++                changed.append('entry type')
++            if changed:
++                print(f"Cleaned {tex_clean.entry_key(entry['key'])}: {', '.join(changed)}. "
++                      'Use --trusted to keep the original text of a file you wrote yourself.', file=sys.stderr)
++        return render_entry(entry['type'], entry['key'], entry['fields'], trusted=self.trusted)
+ 
+     def fix_common_issues(self, entry: Dict) -> Dict:
+         """
+@@ -78,13 +88,8 @@ class BibTeXFormatter:
+ 
+         # Fix DOI (remove URL prefix if present)
+         if 'doi' in fields:
+-            doi = fields['doi']
+-            doi = doi.replace('https://doi.org/', '')
+-            doi = doi.replace('http://doi.org/', '')
+-            doi = doi.replace('https://dx.doi.org/', '')
+-            doi = doi.replace('http://dx.doi.org/', '')
+-            doi = doi.replace('doi:', '')
+-            fields['doi'] = doi.strip()
++            # Only at the start: removing text from the middle could join two parts into a command.
++            fields['doi'] = re.sub(r'^(?:https?://(?:dx\.)?doi\.org/|doi:\s*)', '', fields['doi'].strip(), flags=re.IGNORECASE)
+ 
+         # Fix author separators (semicolon or ampersand to 'and')
+         if 'author' in fields:
+@@ -324,6 +329,12 @@ def main():
+         help='Do not fix common issues'
+     )
+ 
++    parser.add_argument(
++        '--trusted',
++        action='store_true',
++        help='Keep every LaTeX command. Only for a file you wrote yourself'
++    )
++
+     args = parser.parse_args()
+ 
+     if args.output and args.in_place:
+@@ -332,7 +343,7 @@ def main():
+     destination = args.file if args.in_place else args.output
+ 
+     # Format file
+-    formatter = BibTeXFormatter()
++    formatter = BibTeXFormatter(trusted=args.trusted)
+     result = formatter.format_file(
+         args.file,
+         output=destination,
+diff --git a/modules/research/01-literature-review/skills/sci-literature-review/scripts/search_databases.py b/modules/research/01-literature-review/skills/sci-literature-review/scripts/search_databases.py
+index d14e320..d773b13 100644
+--- a/modules/research/01-literature-review/skills/sci-literature-review/scripts/search_databases.py
++++ b/modules/research/01-literature-review/skills/sci-literature-review/scripts/search_databases.py
+@@ -14,6 +14,10 @@ from urllib.parse import unquote
+ from typing import Dict, List
+ from datetime import datetime
+ 
++# Changed in this project: see tools/build/skill_fixes.patch
++sys.path.insert(0, str(Path(__file__).resolve().parents[6] / 'tools' / 'gate'))
++import tex_clean  # noqa: E402
++
+ def format_search_results(results: List[Dict], output_format: str = 'json') -> str:
+     """
+     Format search results for output.
+@@ -59,7 +63,8 @@ def format_search_results(results: List[Dict], output_format: str = 'json') -> s
+         bibtex = ""
+         used_keys = set()
+         for i, result in enumerate(results, 1):
+-            entry_type = result.get('type', 'article')
++            entry_type = tex_clean.entry_type(result.get('type'))
++            result = {k: tex_clean.clean(v) if v is not None else '' for k, v in result.items()}
+             base_key = re.sub(r'[^a-zA-Z0-9_-]', '',
+                               f"{result.get('first_author') or 'unknown'}{result.get('year') or '0000'}")
+             cite_key, suffix = base_key, 2
+diff --git a/modules/research/01-literature-review/skills/sci-literature-review/scripts/verify_citations.py b/modules/research/01-literature-review/skills/sci-literature-review/scripts/verify_citations.py
+index 39fb278..4f56bc0 100644
+--- a/modules/research/01-literature-review/skills/sci-literature-review/scripts/verify_citations.py
++++ b/modules/research/01-literature-review/skills/sci-literature-review/scripts/verify_citations.py
+@@ -8,6 +8,7 @@ not cover all DOI registration agencies; unavailable metadata needs manual revie
+ import argparse
+ import json
+ import re
++import sys
+ import time
+ from pathlib import Path
+ from typing import Dict, List, Tuple
+@@ -15,6 +16,10 @@ from urllib.parse import quote, unquote
+ 
+ import requests
+ 
++# Changed in this project: see tools/build/skill_fixes.patch
++sys.path.insert(0, str(Path(__file__).resolve().parents[6] / 'tools' / 'gate'))
++import safe_fetch  # noqa: E402
++
+ 
+ def normalize_doi(value: str) -> str:
+     """Normalize a bare DOI or doi.org URL without stripping legal DOI punctuation."""
+@@ -132,9 +137,9 @@ class CitationVerifier:
+     def verify_url(self, url: str) -> Tuple[bool, int]:
+         """Check accessibility only; a 403/HEAD failure is not proof of an invalid URL."""
+         try:
+-            response = self.session.head(url, timeout=20, allow_redirects=True)
+-            return response.status_code < 400, response.status_code
+-        except requests.RequestException:
++            page = safe_fetch.fetch(url, method='HEAD', timeout=20)
++            return page.status < 400, page.status
++        except (OSError, ValueError):
+             return False, 0
+ 
+     def verify_citations_in_file(self, filepath: str) -> Dict:

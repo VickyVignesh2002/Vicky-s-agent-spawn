@@ -1,0 +1,9 @@
+mkt: content-strategy
+mkt: copywriting
+mkt: copy-editing
+mkt: social
+mkt: video
+mkt: seo-audit
+mkt: ai-seo
+kwp: marketing/draft-content
+ali: video-content-strategist

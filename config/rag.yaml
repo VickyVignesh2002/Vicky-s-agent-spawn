@@ -1,0 +1,31 @@
+# Each module has its own memory. `readers` lists who else may search it.
+# all   = full passages
+# facts = only short entries saved with --kind fact
+collections:
+  p1: { privacy: private, readers: { p5: all } }
+  p2: { privacy: private, readers: { p1: facts, p5: facts } }
+  p3: { privacy: private, readers: { p5: facts, p7: facts, w1: facts, w2: facts } }
+  p4: { privacy: private, readers: {} }
+  p5: { privacy: private, readers: { p6: all } }
+  p6: { privacy: private, readers: { p5: all } }
+  p7: { privacy: private, readers: { p8: all } }
+  p8: { privacy: private, readers: { p7: all } }
+  p9: { privacy: private, readers: { p5: facts } }
+  w1: { privacy: work, readers: { w3: all, w5: all } }
+  w2: { privacy: work, readers: { w1: all, w5: all } }
+  w3: { privacy: work, readers: { w1: all, w5: all, w6: all, r4: all } }
+  w4: { privacy: work, readers: { w2: all, w5: all, w6: all } }
+  w5: { privacy: work, readers: { w1: all, w2: all } }
+  w6: { privacy: work, readers: { w3: all, w5: all } }
+  r1: { privacy: public, readers: { r2: all, r4: all, p6: all } }
+  r2: { privacy: public, readers: { r4: all, p6: all } }
+  r3: { privacy: public, readers: { p5: all, w4: all, p9: all, r4: all } }
+  r4: { privacy: private, readers: { w3: all } }
+  shared-profile: { privacy: private, readers: { p5: all, p6: all, p7: all, p8: all, w2: all } }
+  shared-knowledge: { privacy: public, readers: { "*": all } }
+  shared-entities: { privacy: private, readers: { p3: all, p7: all, w1: all, w2: all, w4: all, w5: all, r3: all } }
+
+search:
+  passages: 8
+  chunk_chars: 2000       # about 500 tokens
+  overlap_chars: 200

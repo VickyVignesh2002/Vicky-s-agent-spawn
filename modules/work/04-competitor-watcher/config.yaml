@@ -1,0 +1,14 @@
+# Settings for W4 Competitor watcher
+enabled: true
+privacy: work                 # rival pages are public, your own plans are work
+gate: G2
+competitors: []               # example: {name: "", website: "", watch: [pricing, product, blog, careers]}
+check:
+  pricing: daily              # suggested rhythm. You start the check or schedule it
+  product_and_news: daily
+  ads: weekly
+  seo: weekly
+min_importance: medium        # low, medium or high
+battlecards:
+  recheck_after_days: 30
+suggestions: 2

@@ -1,0 +1,16 @@
+# Settings for W1 Meeting strategist
+enabled: true
+privacy: work
+gate: G1                   # G2 for client meetings
+client_gate: G2
+brief:
+  max_length: one_page
+  include: [people, last_meeting, open_actions, news]
+  news_days: 90
+live:
+  source: notes_file       # transcription is not installed
+  languages: [en, ta]      # assumed, please correct
+follow_up:
+  max_words: 150
+  nudge_after_days: 3
+skip_meetings_named: ["Lunch", "Focus time"]

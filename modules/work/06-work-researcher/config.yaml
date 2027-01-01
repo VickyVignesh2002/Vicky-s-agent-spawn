@@ -1,0 +1,18 @@
+# Settings for W6 Work researcher
+enabled: true
+privacy: work                  # public web sources are public
+gate: G2
+areas:
+  legal: {gate: G3, countries: [OM, IN]}
+  compliance: {gate: G3, rule_sets: []}
+  finance: {gate: G2}
+  market: {gate: G2}
+  architecture: {gate: G2, save_choice_to: w3}
+  documents: {gate: G1, max_pages: 300}
+report:
+  depth: standard              # quick, standard or deep
+  max_pages: 3
+  always_show: [risk_level, unknowns, recheck_date]
+sources:
+  prefer: [official, standards, company_filings]
+  max_age_months: 24

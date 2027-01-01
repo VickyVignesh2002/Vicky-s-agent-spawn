@@ -1,0 +1,21 @@
+# Settings for P9 Stock research and paper trading
+enabled: true
+gate: G3
+privacy: private
+mode: paper                  # the only trading mode
+real_orders: never           # no order tool exists in this project
+markets: [NSE]
+watchlist: []
+style: long_term             # long_term, swing or learning
+paper_capital: 100000        # pretend money, in INR
+max_data_age_days: 5         # older prices block a proposal
+limits:                      # cautious starting values, not personal advice
+  max_position_percent: 10
+  max_sector_percent: 25
+  max_new_ideas_per_week: 3
+  pause_after_paper_loss_percent: 8
+  futures_and_options: false
+  short_selling: false
+  borrowed_money: false
+personas: [bull, bear, value, growth, quality, technical, risk]
+benchmark: "NIFTY 50"

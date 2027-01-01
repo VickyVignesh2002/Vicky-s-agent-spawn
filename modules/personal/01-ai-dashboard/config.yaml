@@ -1,0 +1,14 @@
+# Settings for P1 AI dashboard
+enabled: true
+privacy: private
+gate: G0                    # G1 for written advice
+cards: [today, waiting_for_you, usage_trend, model_mix, heatmap, projects, savings, health]
+projects:
+  quiet_after_days: 7       # show a project as quiet
+  sources: [github, folders, manual]
+usage:
+  currency: INR             # estimates arrive in USD and are converted for display
+  warn_at_percent: 80       # of your own usual limit, an estimate
+advice:
+  max_items: 5
+  min_days_of_data: 5

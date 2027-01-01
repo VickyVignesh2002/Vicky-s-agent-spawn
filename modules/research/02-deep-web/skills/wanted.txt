@@ -1,0 +1,6 @@
+local: anthropic-skills:deep-research
+kwp: enterprise-search/search-strategy
+kwp: enterprise-search/knowledge-synthesis
+sci: market-research-reports
+ali: research
+ali: dossier

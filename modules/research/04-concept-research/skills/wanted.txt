@@ -1,0 +1,6 @@
+sci: scientific-brainstorming
+sci: hypothesis-generation
+sci: what-if-oracle
+sci: consciousness-council
+wsh: before-you-build
+ali: scenario-war-room

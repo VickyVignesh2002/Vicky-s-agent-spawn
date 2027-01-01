@@ -1,0 +1,200 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="hive-token" content="">
+<title>Your inputs</title>
+<style>
+:root{color-scheme:light dark;--bg:#f6f7f5;--card:#fff;--ink:#1b211d;--soft:#55605a;--line:#d5dad6;--go:#14613f;--goink:#fff;--warn:#8a4b00;--warnbg:#fff3df;--ok:#14613f}
+@media (prefers-color-scheme:dark){:root{--bg:#131715;--card:#1b201d;--ink:#e8ece9;--soft:#a5b0a9;--line:#343c37;--go:#7fd0a5;--goink:#0d1a13;--warn:#f0be7a;--warnbg:#2c2416;--ok:#7fd0a5}}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 "Segoe UI",system-ui,sans-serif}
+main{max-width:960px;margin:0 auto;padding:32px 20px 120px}
+h1{font-size:2rem;line-height:1.2;margin:0 0 8px;text-wrap:balance}
+h2{font-size:1.35rem;margin:48px 0 6px}
+h3{font-size:1.05rem;margin:0}
+p{margin:8px 0;max-width:68ch}
+ol{margin:8px 0;padding-left:22px}
+a{color:var(--go)}
+code{font-family:Consolas,monospace;font-size:.92em;overflow-wrap:anywhere}
+nav{display:flex;flex-wrap:wrap;gap:4px 18px;margin:18px 0}
+.notice{background:var(--warnbg);color:var(--warn);border-radius:8px;padding:14px 16px;margin:20px 0}
+.notice p{margin:4px 0}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,400px),1fr));gap:16px;margin-top:16px}
+.key,.login,fieldset{background:var(--card);border:1px solid var(--line);border-radius:8px;padding:18px;min-width:0}
+.key{display:flex;flex-direction:column}
+.key label{margin-top:auto;padding-top:8px}
+.key header{display:flex;flex-wrap:wrap;align-items:baseline;gap:4px 10px}
+.tag{color:var(--soft);font-size:.875rem}
+.state{margin-left:auto;font-size:.875rem;color:var(--soft)}
+.state.saved{color:var(--ok);font-weight:600}
+.data{font-size:.9rem;color:var(--soft)}
+label{display:block;font-weight:600;margin-bottom:4px}
+input,select,textarea{width:100%;font:inherit;color:inherit;background:var(--bg);border:1px solid var(--soft);border-radius:6px;padding:9px 11px;min-height:44px}
+textarea{resize:vertical}
+.row{display:flex;gap:8px}
+fieldset{margin:16px 0;display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,300px),1fr));gap:18px}
+legend{font-weight:600;font-size:1.05rem;padding:0 6px}
+small{display:block;color:var(--soft);font-size:.875rem;margin-top:4px}
+button{font:inherit;font-weight:600;min-height:44px;padding:9px 18px;border-radius:6px;border:1px solid var(--go);background:var(--go);color:var(--goink);cursor:pointer}
+button.quiet{background:transparent;color:var(--ink);border-color:var(--soft)}
+button:disabled,input:disabled,select:disabled,textarea:disabled{opacity:.55;cursor:not-allowed}
+:focus-visible{outline:3px solid var(--go);outline-offset:2px}
+.bar{position:fixed;inset:auto 0 0;background:var(--card);border-top:1px solid var(--line);padding:12px 20px}
+.bar div{max-width:920px;margin:0 auto;display:flex;flex-wrap:wrap;gap:12px;align-items:center}
+.bar p{margin:0;flex:1 1 240px}
+html{scroll-padding-bottom:110px}
+</style>
+</head>
+<body>
+<main>
+<h1>Your inputs</h1>
+<p>Everything I need from you is on this page: keys, sign-ins and answers. Nothing is required. Fill in what you have, save, and come back later.</p>
+<nav aria-label="Sections"><a href="#keys">Keys</a><a href="#logins">Sign-ins</a><a href="#answers">Your answers</a></nav>
+<div class="notice" id="offline"><p><b>Saving is off because this page was opened as a plain file.</b></p><p>You can read all steps here. To save, open a terminal in this folder and run <code>hive inputs</code> (in PowerShell: <code>.\hive inputs</code>).</p></div>
+<p><b>Where it goes:</b> keys are saved in Windows Credential Manager. Your answers are saved in <code>config/profile.local.yaml</code>, which Git ignores. This page never shows a saved key again. Please do not paste keys into chat.</p>
+<h2 id="keys">Keys</h2>
+<p>Good first choices are GLM, because you already pay for it, and NVIDIA or Groq for free helpers.</p>
+<div class="grid">
+<article class="key" data-key="GLM_API_KEY">
+  <header><h3>GLM coding plan (Z.ai)</h3><span class="tag">You already pay</span><span class="state" role="status">Not checked</span></header>
+  <p>Runs Claude Code or Codex on GLM models with <code>hive glm</code>. Z.ai allows this plan only inside supported coding tools, so the small-job helper does not use it.</p>
+  <ol><li>Sign in at Z.ai with the account that has your plan.</li><li>Open <b>API Keys</b>, then the <b>Personal Coding Plan</b> tab.</li><li>Create a key and copy it.</li></ol>
+  <p class="data"><b>What it may receive:</b> Public and non-sensitive work. I found no data policy on the pages I read.</p>
+  <p><a href="https://z.ai/manage-apikey/apikey-list" target="_blank" rel="noopener noreferrer">Open Z.ai keys</a></p>
+  <label for="k-GLM_API_KEY">Key</label>
+  <div class="row"><input id="k-GLM_API_KEY" name="GLM_API_KEY" type="password" autocomplete="off" spellcheck="false" placeholder="Paste the key"><button type="button" class="quiet remove" hidden>Remove</button></div>
+</article>
+<article class="key" data-key="NVIDIA_API_KEY">
+  <header><h3>NVIDIA NIM</h3><span class="tag">Free access</span><span class="state" role="status">Not checked</span></header>
+  <p>Large open models for drafts and second opinions.</p>
+  <ol><li>Sign in or create an NVIDIA account.</li><li>Open <b>API Keys</b> and generate a key.</li><li>Copy the key. It usually starts with <code>nvapi-</code>.</li></ol>
+  <p class="data"><b>What it may receive:</b> Public data only. Check the trial terms shown in your account.</p>
+  <p><a href="https://build.nvidia.com/settings/api-keys" target="_blank" rel="noopener noreferrer">Open NVIDIA keys</a></p>
+  <label for="k-NVIDIA_API_KEY">Key</label>
+  <div class="row"><input id="k-NVIDIA_API_KEY" name="NVIDIA_API_KEY" type="password" autocomplete="off" spellcheck="false" placeholder="Paste the key"><button type="button" class="quiet remove" hidden>Remove</button></div>
+</article>
+<article class="key" data-key="GEMINI_API_KEY">
+  <header><h3>Google Gemini</h3><span class="tag">Free tier</span><span class="state" role="status">Not checked</span></header>
+  <p>Flash models for public text and images.</p>
+  <ol><li>Sign in to Google AI Studio.</li><li>Press <b>Get API key</b>, then create a key.</li><li>Leave billing off to stay on the free tier.</li></ol>
+  <p class="data"><b>What it may receive:</b> Public data only. Google says free-tier content is used to improve its products.</p>
+  <p><a href="https://aistudio.google.com/apikey" target="_blank" rel="noopener noreferrer">Open Google AI Studio</a></p>
+  <label for="k-GEMINI_API_KEY">Key</label>
+  <div class="row"><input id="k-GEMINI_API_KEY" name="GEMINI_API_KEY" type="password" autocomplete="off" spellcheck="false" placeholder="Paste the key"><button type="button" class="quiet remove" hidden>Remove</button></div>
+</article>
+<article class="key" data-key="GROQ_API_KEY">
+  <header><h3>Groq</h3><span class="tag">Free plan</span><span class="state" role="status">Not checked</span></header>
+  <p>Very fast small jobs, such as summaries of public pages.</p>
+  <ol><li>Create an account at Groq.</li><li>Open <b>API Keys</b> and create a key.</li><li>Look at <b>Limits</b> in your account for the daily allowance.</li></ol>
+  <p class="data"><b>What it may receive:</b> Public data only.</p>
+  <p><a href="https://console.groq.com/keys" target="_blank" rel="noopener noreferrer">Open Groq keys</a></p>
+  <label for="k-GROQ_API_KEY">Key</label>
+  <div class="row"><input id="k-GROQ_API_KEY" name="GROQ_API_KEY" type="password" autocomplete="off" spellcheck="false" placeholder="Paste the key"><button type="button" class="quiet remove" hidden>Remove</button></div>
+</article>
+<article class="key" data-key="OPENROUTER_API_KEY">
+  <header><h3>OpenRouter</h3><span class="tag">Free models</span><span class="state" role="status">Not checked</span></header>
+  <p>Backup with many free models: 20 requests a minute and 50 a day.</p>
+  <ol><li>Create an account. You do not need to buy credits for free models.</li><li>Open <b>Keys</b> and create a key.</li><li>Set the key's credit limit to 0 if that option is shown.</li></ol>
+  <p class="data"><b>What it may receive:</b> Public data only.</p>
+  <p><a href="https://openrouter.ai/settings/keys" target="_blank" rel="noopener noreferrer">Open OpenRouter keys</a></p>
+  <label for="k-OPENROUTER_API_KEY">Key</label>
+  <div class="row"><input id="k-OPENROUTER_API_KEY" name="OPENROUTER_API_KEY" type="password" autocomplete="off" spellcheck="false" placeholder="Paste the key"><button type="button" class="quiet remove" hidden>Remove</button></div>
+</article>
+<article class="key" data-key="LANGSMITH_API_KEY">
+  <header><h3>LangSmith</h3><span class="tag">Free: 5,000 traces a month</span><span class="state" role="status">Not checked</span></header>
+  <p>Shows each agent step, for finding mistakes. It is off until you start with <code>--trace</code>.</p>
+  <ol><li>Sign up at LangSmith.</li><li>Open <b>Settings</b>, then <b>API Keys</b>.</li><li>Create a <b>tracing key</b>. It starts with <code>lsv2_tr_</code> and is shown once.</li></ol>
+  <p class="data"><b>What it may receive:</b> With tracing on, your messages and tool output are uploaded. Public work only.</p>
+  <p><a href="https://smith.langchain.com/settings" target="_blank" rel="noopener noreferrer">Open LangSmith settings</a></p>
+  <label for="k-LANGSMITH_API_KEY">Key</label>
+  <div class="row"><input id="k-LANGSMITH_API_KEY" name="LANGSMITH_API_KEY" type="password" autocomplete="off" spellcheck="false" placeholder="Paste the key"><button type="button" class="quiet remove" hidden>Remove</button></div>
+</article>
+<article class="key" data-key="ADZUNA_APP_ID">
+  <header><h3>Adzuna app ID</h3><span class="tag">Free key, optional</span><span class="state" role="status">Not checked</span></header>
+  <p>Wider job search for the Hiring module. Country coverage still needs a check.</p>
+  <ol><li>Register as a developer.</li><li>Open your dashboard and copy the <b>Application ID</b>.</li></ol>
+  <p class="data"><b>What it may receive:</b> Job search words only.</p>
+  <p><a href="https://developer.adzuna.com/signup" target="_blank" rel="noopener noreferrer">Open Adzuna</a></p>
+  <label for="k-ADZUNA_APP_ID">Key</label>
+  <div class="row"><input id="k-ADZUNA_APP_ID" name="ADZUNA_APP_ID" type="password" autocomplete="off" spellcheck="false" placeholder="Paste the key"><button type="button" class="quiet remove" hidden>Remove</button></div>
+</article>
+<article class="key" data-key="ADZUNA_APP_KEY">
+  <header><h3>Adzuna app key</h3><span class="tag">Free key, optional</span><span class="state" role="status">Not checked</span></header>
+  <p>The second half of the Adzuna login.</p>
+  <ol><li>Copy the <b>Application Key</b> from the same dashboard.</li></ol>
+  <p class="data"><b>What it may receive:</b> Job search words only.</p>
+  <p><a href="https://developer.adzuna.com/signup" target="_blank" rel="noopener noreferrer">Open Adzuna</a></p>
+  <label for="k-ADZUNA_APP_KEY">Key</label>
+  <div class="row"><input id="k-ADZUNA_APP_KEY" name="ADZUNA_APP_KEY" type="password" autocomplete="off" spellcheck="false" placeholder="Paste the key"><button type="button" class="quiet remove" hidden>Remove</button></div>
+</article>
+</div>
+<h2 id="logins">Sign-ins</h2>
+<p>These need you to sign in yourself. There is nothing to type on this page.</p>
+<div class="grid">
+<article class="login"><h3>Claude connectors: Calendar and Drive</h3><p>Open Claude settings, choose Connectors, and connect Google Calendar and Google Drive. Gmail is already connected.</p><p><a href="https://claude.ai/settings/connectors" target="_blank" rel="noopener noreferrer">Open Claude connectors</a></p></article>
+<article class="login"><h3>Codex</h3><p>Run <code>npm install -g @openai/codex</code>, then <code>codex</code>, and sign in. To use it without a ChatGPT plan, start <code>hive codex-glm</code> or <code>hive codex-local</code>.</p><p><a href="https://github.com/openai/codex" target="_blank" rel="noopener noreferrer">Open the Codex page</a></p></article>
+<article class="login"><h3>Telegram Drive</h3><p>Download <code>Telegram.Drive_4.7.2_x64-setup.exe</code>. Create your own app at my.telegram.org to get an <b>api_id</b> and <b>api_hash</b>. Type them only inside Telegram Drive, never here or in chat. Full steps are in <code>modules/personal/04-file-organizer/tools/telegram-drive.md</code>.</p><p><a href="https://github.com/caamer20/Telegram-Drive/releases/latest" target="_blank" rel="noopener noreferrer">Open Telegram Drive downloads</a></p></article>
+<article class="login"><h3>Telegram app ID</h3><p>Sign in with your phone number, open <b>API development tools</b>, and create an app for your own use.</p><p><a href="https://my.telegram.org/apps" target="_blank" rel="noopener noreferrer">Open my.telegram.org</a></p></article>
+<article class="login"><h3>OneDrive and Google Drive space check</h3><p>Optional. Needs the free rclone tool. Run <code>rclone config</code> and sign in through your browser.</p><p><a href="https://rclone.org/downloads/" target="_blank" rel="noopener noreferrer">Open rclone</a></p></article>
+</div>
+<h2 id="answers">Your answers</h2>
+<p>Short answers are fine. Empty ones use the safe default written in each module.</p>
+<form id="form" autocomplete="off">
+<fieldset><legend>You and your plans</legend><div class="field"><label for="a-claude_plan">Which Claude plan do you have?</label><select id="a-claude_plan" name="claude_plan" aria-describedby="h-claude_plan"><option value="">Choose</option><option value="Pro">Pro</option><option value="Max 5x">Max 5x</option><option value="Max 20x">Max 20x</option><option value="Team">Team</option><option value="Other">Other</option></select><small id="h-claude_plan">Sets how much runs in the background. Assumed: Pro.</small></div><div class="field"><label for="a-glm_plan_until">Last day of your GLM plan</label><input id="a-glm_plan_until" name="glm_plan_until" type="date" aria-describedby="h-glm_plan_until"><small id="h-glm_plan_until">GLM stops being offered after this day.</small></div><div class="field"><label for="a-chatgpt_plan">ChatGPT plan, for Codex</label><select id="a-chatgpt_plan" name="chatgpt_plan" aria-describedby="h-chatgpt_plan"><option value="">Choose</option><option value="None">None</option><option value="Free">Free</option><option value="Go">Go</option><option value="Plus">Plus</option><option value="Pro">Pro</option><option value="Business">Business</option></select><small id="h-chatgpt_plan">Without a plan that includes the Codex CLI, Codex can use GLM or a local model.</small></div><div class="field"><label for="a-github_repo">GitHub repository address</label><input id="a-github_repo" name="github_repo" type="text" aria-describedby="h-github_repo"><small id="h-github_repo">For example https://github.com/name/repo. Nothing is uploaded until you ask.</small></div><div class="field"><label for="a-repo_visibility">Will the repository be private?</label><select id="a-repo_visibility" name="repo_visibility" aria-describedby="h-repo_visibility"><option value="">Choose</option><option value="Private">Private</option><option value="Public">Public</option></select><small id="h-repo_visibility">If it is public, I will check the documents for personal details first.</small></div><div class="field"><label for="a-languages">Languages you want to use</label><input id="a-languages" name="languages" type="text" aria-describedby="h-languages"><small id="h-languages">For example English, Tamil.</small></div></fieldset>
+<fieldset><legend>Work permission</legend><div class="field"><label for="a-employer_allows_claude">May you use company or client data in your personal Claude plan?</label><select id="a-employer_allows_claude" name="employer_allows_claude" aria-describedby="h-employer_allows_claude"><option value="">Choose</option><option value="No">No</option><option value="Yes">Yes</option><option value="I will ask">I will ask</option></select><small id="h-employer_allows_claude">Until this is Yes, work files stay on local models.</small></div><div class="field"><label for="a-products">What do you sell, and for whom?</label><textarea id="a-products" name="products" rows="3" aria-describedby="h-products"></textarea><small id="h-products">Product names, one line each. Say if they belong to your employer.</small></div><div class="field"><label for="a-ideal_customers">Who is your ideal customer?</label><textarea id="a-ideal_customers" name="ideal_customers" rows="3" aria-describedby="h-ideal_customers"></textarea><small id="h-ideal_customers">Sector, country and size.</small></div><div class="field"><label for="a-competitors">Competitors to watch</label><textarea id="a-competitors" name="competitors" rows="3" aria-describedby="h-competitors"></textarea><small id="h-competitors">Name and website, one on each line.</small></div></fieldset>
+<fieldset><legend>Job search</legend><div class="field"><label for="a-job_titles">Job titles you want</label><textarea id="a-job_titles" name="job_titles" rows="3" aria-describedby="h-job_titles"></textarea><small id="h-job_titles">For example AI Engineer.</small></div><div class="field"><label for="a-job_countries">Countries, and remote or on-site</label><input id="a-job_countries" name="job_countries" type="text"></div><div class="field"><label for="a-job_min_salary">Lowest salary, with currency</label><input id="a-job_min_salary" name="job_min_salary" type="text" aria-describedby="h-job_min_salary"><small id="h-job_min_salary">Kept on this laptop.</small></div><div class="field"><label for="a-job_urgency">How urgent is it?</label><select id="a-job_urgency" name="job_urgency"><option value="">Choose</option><option value="Not urgent">Not urgent</option><option value="Within 6 months">Within 6 months</option><option value="Within 3 months">Within 3 months</option><option value="Now">Now</option></select></div><div class="field"><label for="a-job_avoid">Companies to avoid</label><textarea id="a-job_avoid" name="job_avoid" rows="3" aria-describedby="h-job_avoid"></textarea><small id="h-job_avoid">These never appear in results.</small></div></fieldset>
+<fieldset><legend>Money and stocks</legend><div class="field"><label for="a-main_currency">Main currency</label><select id="a-main_currency" name="main_currency"><option value="">Choose</option><option value="INR">INR</option><option value="OMR">OMR</option></select></div><div class="field"><label for="a-bank_exports">Which banks and cards can you export?</label><textarea id="a-bank_exports" name="bank_exports" rows="3" aria-describedby="h-bank_exports"></textarea><small id="h-bank_exports">Names and file type only, such as CSV. Never type an account number or a password.</small></div><div class="field"><label for="a-subscriptions">Subscriptions you already know</label><textarea id="a-subscriptions" name="subscriptions" rows="3" aria-describedby="h-subscriptions"></textarea><small id="h-subscriptions">Name, price and renewal date, one on each line.</small></div><div class="field"><label for="a-money_goals">Savings goals</label><textarea id="a-money_goals" name="money_goals" rows="3"></textarea></div><div class="field"><label for="a-nri_status">Are you an NRI for banking and tax?</label><select id="a-nri_status" name="nri_status" aria-describedby="h-nri_status"><option value="">Choose</option><option value="Yes">Yes</option><option value="No">No</option><option value="Not sure">Not sure</option></select><small id="h-nri_status">Changes which stock accounts you may use.</small></div><div class="field"><label for="a-stock_style">Stock research style</label><select id="a-stock_style" name="stock_style" aria-describedby="h-stock_style"><option value="">Choose</option><option value="Learning only">Learning only</option><option value="Long term">Long term</option><option value="Swing">Swing</option></select><small id="h-stock_style">Paper trades only.</small></div></fieldset>
+<fieldset><legend>Daily digest and content</legend><div class="field"><label for="a-digest_topics">Topics to follow</label><textarea id="a-digest_topics" name="digest_topics" rows="3" aria-describedby="h-digest_topics"></textarea><small id="h-digest_topics">Most important first.</small></div><div class="field"><label for="a-digest_sources">Websites or feeds you trust</label><textarea id="a-digest_sources" name="digest_sources" rows="3"></textarea></div><div class="field"><label for="a-digest_time">When should it be ready?</label><input id="a-digest_time" name="digest_time" type="time" aria-describedby="h-digest_time"><small id="h-digest_time">Your local time.</small></div><div class="field"><label for="a-content_channels">Where do you publish?</label><input id="a-content_channels" name="content_channels" type="text" aria-describedby="h-content_channels"><small id="h-content_channels">For example LinkedIn (you post by hand), blog, YouTube.</small></div><div class="field"><label for="a-writing_samples">Links to two or three things you wrote</label><textarea id="a-writing_samples" name="writing_samples" rows="3" aria-describedby="h-writing_samples"></textarea><small id="h-writing_samples">Used to match your style.</small></div></fieldset>
+<fieldset><legend>Files and storage</legend><div class="field"><label for="a-tidy_folders">Folders the file agent may tidy</label><textarea id="a-tidy_folders" name="tidy_folders" rows="3" aria-describedby="h-tidy_folders"></textarea><small id="h-tidy_folders">Full paths. Default: Downloads only.</small></div><div class="field"><label for="a-backup_drive">Is drive D always connected?</label><select id="a-backup_drive" name="backup_drive" aria-describedby="h-backup_drive"><option value="">Choose</option><option value="Yes">Yes</option><option value="No, only sometimes">No, only sometimes</option></select><small id="h-backup_drive">D is a USB drive, so it is planned for backups and archives only.</small></div><div class="field"><label for="a-telegram_use">What do you want to store in Telegram?</label><textarea id="a-telegram_use" name="telegram_use" rows="3" aria-describedby="h-telegram_use"></textarea><small id="h-telegram_use">For example old videos. Keep a second copy of anything important.</small></div></fieldset>
+</form>
+</main>
+<div class="bar"><div><p id="msg" role="status">Not connected.</p><button type="button" class="quiet" id="finish" disabled>Finish</button><button type="button" id="save" disabled>Save</button></div></div>
+<script>
+const token=document.querySelector('meta[name="hive-token"]').content;
+const $=s=>document.querySelector(s), all=s=>[...document.querySelectorAll(s)];
+const say=t=>$('#msg').textContent=t;
+let dirty=false;
+async function post(path,body){
+  const r=await fetch(path,{method:'POST',headers:{'Content-Type':'application/json','X-Hive-Token':token},body:JSON.stringify(body||{})});
+  const d=await r.json(); if(!r.ok) throw new Error(d.error||'The request failed'); return d;
+}
+function show(keys){
+  all('.key').forEach(c=>{const ok=keys[c.dataset.key], s=c.querySelector('.state');
+    s.textContent=ok?'Saved':'Missing'; s.classList.toggle('saved',!!ok);
+    c.querySelector('.remove').hidden=!ok; c.querySelector('input').placeholder=ok?'Saved. Paste a new key to replace it':'Paste the key';});
+}
+if(!token){
+  all('.key input,#form input,#form select,#form textarea').forEach(e=>e.disabled=true);
+  all('.state').forEach(s=>s.textContent='');
+  say('Read-only view. Run "hive inputs" to save.');
+}else{
+  history.replaceState(null,'','/'); $('#offline').hidden=true;
+  post('/status').then(d=>{show(d.keys);
+    for(const [k,v] of Object.entries(d.answers)){const e=document.getElementById('a-'+k); if(e) e.value=v;}
+    const g=$('#a-glm_plan_until'); if(!g.value) g.value='2027-03-27';
+    $('#save').disabled=$('#finish').disabled=false; say('Connected to this laptop only.');
+  }).catch(e=>say('Could not load: '+e.message));
+  document.addEventListener('input',()=>{dirty=true; say('You have unsaved changes.');});
+  addEventListener('beforeunload',e=>{if(dirty) e.preventDefault();});
+  $('#save').onclick=async()=>{
+    const keys={},answers={};
+    all('.key input').forEach(i=>{if(i.value.trim()) keys[i.name]=i.value;});
+    all('#form [name]').forEach(i=>answers[i.name]=i.value);
+    $('#save').disabled=true; say('Saving.');
+    try{const d=await post('/save',{keys,answers}); show(d.keys);
+      all('.key input').forEach(i=>{if(d.saved.includes(i.name)) i.value='';});
+      dirty=d.problems.length>0;
+      say(d.problems.length?'Some items were not saved. '+d.problems.join('. '):'Saved.'+(d.saved.length?' Keys stored: '+d.saved.length+'.':''));
+    }catch(e){say('Not saved: '+e.message+'. Is the terminal still open?');}
+    $('#save').disabled=false;
+  };
+  all('.remove').forEach(b=>b.onclick=async()=>{const c=b.closest('.key');
+    try{show((await post('/remove',{name:c.dataset.key})).keys); say('Key removed from this laptop. Also revoke it on the provider\u2019s site if it may have leaked.');}catch(e){say(e.message);}});
+  $('#finish').onclick=async()=>{if(dirty){say('Save your changes first, or close this tab to discard them.');return;}
+    await post('/finish').catch(()=>{}); $('#save').disabled=$('#finish').disabled=true; say('Finished. You can close this tab.');};
+}
+</script>
+</body>
+</html>

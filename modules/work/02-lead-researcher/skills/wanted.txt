@@ -1,0 +1,9 @@
+kwp: sales/account-research
+kwp: sales/lead-triage
+kwp: sales/draft-outreach
+kwp: sales/crm-hygiene-check
+kwp: sales/handle-objection
+mkt: prospecting
+mkt: cold-email
+mkt: pricing
+ali: pricing-strategist

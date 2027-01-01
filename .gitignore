@@ -1,0 +1,28 @@
+# Local tool state
+.claude/settings.local.json
+.kilo/
+.remember/
+
+# Secrets
+.env
+.env.*
+!.env.example
+*.pem
+*.key
+
+# Data, models and builds stay outside Git
+data/
+HiveData/
+HiveModels/
+node_modules/
+.venv/
+__pycache__/
+dist/
+*.db
+*.sqlite*
+
+# Local runtime, keys and personal inputs
+.runtime/
+workspace/
+config/*.local.yaml
+.claude/agent-memory-local/

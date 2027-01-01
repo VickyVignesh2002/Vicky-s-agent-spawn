@@ -1,0 +1,22 @@
+# Settings for W5 Product to deployment
+enabled: true
+privacy: work
+gate: G2                      # G3 for first contact and proposals
+products: []                  # example: {name: "", repository: "owner/name", status_source: github}
+readiness:
+  ready_when:
+    tests_pass: true
+    open_critical_issues: 0
+    release_exists: true
+    user_guide_exists: true
+  pilot_when:
+    open_critical_issues_max: 1
+  status_valid_days: 7
+matching:
+  min_lead_score: 60
+  max_leads_per_run: 10
+messages:
+  mention_only: ready         # keep this setting
+proposal:
+  valid_days: 30
+  price_source: manual        # you enter approved prices

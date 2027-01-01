@@ -1,0 +1,24 @@
+# Settings for P7 Hiring
+enabled: true
+gate: G3                    # applications get the strictest check
+privacy: private
+target_titles: []           # for example: AI Engineer
+must_have:
+  countries: []             # empty means no country filter
+  minimum_salary: null
+  work_mode: [on-site, hybrid, remote]
+  visa_support: null        # true, false or null for not important
+weights:                    # must total 100
+  skills: 35
+  role_type: 20
+  growth_and_brand: 15
+  pay: 15
+  location: 10
+  freshness: 5
+companies_follow: []        # name and board, for example: { name: "", source: greenhouse, board: "" }
+companies_avoid: []         # never shown in results
+show_minimum_score: 65
+follow_up_after_days: 7
+linkedin_automation: false  # cannot be turned on. LinkedIn forbids it.
+approval:
+  A2: ask                   # applying and messaging
