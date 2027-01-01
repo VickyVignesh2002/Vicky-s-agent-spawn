@@ -14,7 +14,7 @@ import yaml
 
 ROOT = pathlib.Path(__file__).resolve().parents[2]
 sys.path.insert(0, str(ROOT / "tools"))
-from models.ask import find_secrets  # noqa: E402
+from guard.rules import find_secrets  # noqa: E402
 from vault import vault  # noqa: E402
 
 PROFILE = ROOT / "config" / "profile.local.yaml"

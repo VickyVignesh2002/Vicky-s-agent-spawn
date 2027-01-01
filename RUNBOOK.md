@@ -26,6 +26,7 @@ Agents exist only while a task runs. Nothing runs in the background, and nothing
 | Helper models | Best in a test with 16 real texts: Gemini and the local model, 15 of 16 right. Groq is good until its free limit. OpenRouter and NVIDIA's large model work for text. The free image models did not answer. Hugging Face is for downloads only. |
 | Memory | Ready, separate for each module. The right note came first in 8 of 12 test questions, so check what it finds. |
 | Langflow and LangSmith | Installed and optional. LangSmith works when you start with `--trace`. Use it for public work only. |
+| Safety guard | On in Claude Code, in Git and on GitHub. Run `.\hive check` to test it. |
 | Schedules and backups | Nothing automatic yet |
 
 ### Modules
@@ -62,6 +63,8 @@ Open PowerShell in this folder.
 
 ```text
 .\hive status      shows keys, engines and GLM days left
+.\hive check       tests the safety guard
+.\hive stop        agents may only read, until you run .\hive go
 .\hive claude      starts a session
 ```
 

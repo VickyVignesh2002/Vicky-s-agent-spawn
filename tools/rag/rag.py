@@ -136,12 +136,12 @@ def search(module, query, store=None, embedder=embed, limit=None):
         only = " and s.kind='fact'" if level == "facts" else ""
         cols = "c.id, c.body, s.id, s.title, s.url, s.added, s.trust"
         word_hits = db.execute(f"select {cols} from words w join chunks c on c.id=w.rowid join sources s on s.id=c.source_id "
-                               f"where words match ?{only} order by bm25(words) limit 30", (terms,)).fetchall() if terms else []
+                               f"where words match ?{only} order by bm25(words) limit 30", (terms,)).fetchall() if terms else []  # nosec B608, no user text in the SQL
         ranked = [word_hits]
         if vec:
             near = []
             for r in db.execute(f"select {cols}, c.vec from chunks c join sources s on s.id=c.source_id "
-                                f"where c.vec is not null{only}"):
+                                f"where c.vec is not null{only}"):  # nosec B608
                 v = array.array("f")
                 v.frombytes(r[-1])
                 sim = cosine(vec[0], v)

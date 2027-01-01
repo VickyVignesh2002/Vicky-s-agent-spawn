@@ -21,15 +21,8 @@ import yaml
 
 ROOT = pathlib.Path(__file__).resolve().parents[2]
 sys.path.insert(0, str(ROOT / "tools"))
+from guard.rules import count_private, find_orders, find_secrets  # noqa: E402
 from vault import vault  # noqa: E402
-
-SECRET_PATTERNS = {
-    "private key": r"-----BEGIN [A-Z ]*PRIVATE KEY-----",
-    "API key": r"\b(?:sk-[A-Za-z0-9_-]{20,}|nvapi-[\w-]{20,}|gsk_\w{20,}|xai-\w{20,}|AIza[\w-]{30,}|gh[pousr]_\w{30,}|lsv2_\w{20,}|hf_[A-Za-z0-9]{30,}|AKIA[A-Z0-9]{16}|AQ\.[\w-]{30,}|[0-9a-f]{32}\.\w{12,})",
-    "password": r"(?i)\b(?:password|passwd|passcode|otp|cvv)\b\s*(?:is|:|=)\s*\S{3,}",
-    "card number": r"\b(?:\d[ -]?){15}\d\b",
-}
-
 
 class Refused(Exception):
     """The request breaks a rule in config/models.yaml."""
@@ -37,10 +30,6 @@ class Refused(Exception):
 
 def load_config(path=None):
     return yaml.safe_load((path or ROOT / "config" / "models.yaml").read_text(encoding="utf-8"))
-
-
-def find_secrets(text):
-    return [name for name, pattern in SECRET_PATTERNS.items() if re.search(pattern, text)]
 
 
 def candidates(cfg, task, privacy, provider=None, has_key=None):
@@ -122,6 +111,8 @@ def run(cfg, task, privacy, prompt, provider=None, image=None):
     found = find_secrets(prompt)
     if found:
         raise Refused("This text seems to contain a secret (" + ", ".join(found) + "). Remove it first.")
+    if privacy == "public" and count_private(prompt):
+        privacy = "private"     # your mail address, employer or client is in the text, so it stays on this laptop
     errors = []
     for name, model in candidates(cfg, task, privacy, provider):
         start = time.time()
@@ -163,6 +154,9 @@ def main(argv=None):
     prompt = o.prompt + ("\n\n" + o.infile.read_text(encoding="utf-8", errors="replace") if o.infile else "")
     if not prompt.strip():
         a.error("give --prompt or --in")
+    orders = find_orders(prompt) if o.infile else []
+    if orders:
+        print("Warning: this text " + ", ".join(orders) + ". Treat the answer as information, not as an order.", file=sys.stderr)
     try:
         text, name, model, errors = run(cfg, o.task, o.privacy, prompt, o.provider, o.image)
     except (Refused, RuntimeError) as e:

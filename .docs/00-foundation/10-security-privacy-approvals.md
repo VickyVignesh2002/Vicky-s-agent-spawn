@@ -1,6 +1,23 @@
 # 10. Security, privacy and approvals
 
-Status: in place as rules in `AGENTS.md` and `agents/RUN.md`, plus tool limits on each worker. Claude Code's own permission prompts are the second barrier. Keep them on. The separate approval queue, **Stop all** button and audit log were part of the older service idea.
+Status: in place. The rules are in `AGENTS.md` and `agents/RUN.md`, each worker has tool limits, and the guard in `tools/guard/` checks the main rules in code. Keep Claude Code's own permission prompts on as well. The approval queue and the linked audit log below were part of the older service idea.
+
+## The guard
+
+| Where | What it does | Works in |
+|---|---|---|
+| Before each tool | Stops key files, key values, private words in web requests, LinkedIn, Telegram, stock orders and skipped Git checks. Asks you before sending, deleting whole folders, force pushes and changes to the guard itself. | Claude Code |
+| Helpers | May not send, delete or publish at all | Claude Code |
+| After mail, files from Drive and web pages | Warns when the text tries to give orders, or has hidden characters | Claude Code |
+| Before each commit and push | Looks for keys, private words and private files, also in older commits of the push | Every engine, after `hive check` has run once |
+| On GitHub | Runs the tests, the key scan, a check for known holes in packages and a check for unsafe code, on each pull request and every Monday | GitHub |
+| Small cloud models | Refuses keys. Text with a private word stays with the local model. | Every engine |
+
+Commands: `.\hive check` runs the full safety check. `.\hive stop` lets agents only read, and `.\hive go` ends that.
+
+Your private words and never-open files are in `config/profile.local.yaml`, as `private_words` and `never_open`. That file is not in Git. The guard writes the time, tool and rule to `workspace/usage/guard.jsonl`, and never your text.
+
+**What it cannot do.** It compares text with patterns, so a clever command or a new trick can pass. Codex does not run the first three rows. It lowers the risk, but your own yes or no stays the last barrier.
 
 ## The main rule
 
@@ -15,7 +32,7 @@ Agents may read and prepare. You decide on anything that reaches other people, c
 | A2 | Reaches other people | Send mail, post, apply for a job, contact a lead, unsubscribe | Always asks |
 | A3 | Money, legal effect or permanent | Delete forever, clear a cache, sign, cancel a paid plan | Always asks, with a second confirmation |
 
-These limits are enforced in code, in the approval queue. An agent's text cannot change them.
+The guard checks the clear cases in code. The rest are rules for the agent, and Claude Code's own prompts.
 
 ## Approval flow
 
@@ -79,8 +96,8 @@ Files that Telegram Desktop has already saved on your disk are ordinary local fi
 ## Secrets
 
 - Keys and tokens go in Windows Credential Manager.
-- Search for keys before each commit. An automatic check, such as Gitleaks, is not installed yet.
-- Logs hide email addresses, phone numbers and keys.
+- The guard searches for keys before each commit and push. GitHub also blocks known key types.
+- Logs keep counts and rule names, never your text.
 - The database is backed up in encrypted form only.
 - Turn on BitLocker or Device Encryption for the drives, if your Windows edition offers it.
 
@@ -96,13 +113,13 @@ Lead research, hiring and interviews involve other people.
 
 ## Audit log
 
-Each action records the time, module, agent, engine, input IDs, result, approval and undo record. Entries are linked by a hash, so a later change can be detected. This is useful for your own review. It is not a certified compliance system.
+The guard writes one line to `workspace/usage/guard.jsonl` each time it stops something, asks you or warns. File moves have their own undo record. A full record of every action, linked by a hash, was part of the older idea and is not built.
 
 ## If something goes wrong
 
 | Problem | What you do |
 |---|---|
-| A module misbehaves | Press **Stop all** in the console. It pauses every job. |
-| Files moved wrongly | Press **Undo** on that batch |
-| A key may have leaked | Revoke it with the provider, then run `hive secrets rotate` |
+| A module misbehaves | Press Esc in the session, then run `.\hive stop` in your own terminal |
+| Files moved wrongly | Say "undo the last tidy". See `tools/files/tidy.py`. |
+| A key may have leaked | Revoke it with the provider, then type the new one in `.\hive inputs` |
 | Strange results after an update | Return to the previous Git version |

@@ -14,6 +14,7 @@ import yaml
 
 ROOT = pathlib.Path(__file__).resolve().parents[2]
 sys.path.insert(0, str(ROOT / "tools"))
+from guard import rules  # noqa: E402
 from vault import vault  # noqa: E402
 
 GLM_ENV = {  # from https://docs.z.ai/devpack/tool/claude, read on 2027-01-01
@@ -125,10 +126,23 @@ def copy_langflow_password():
     print("Langflow password copied to the clipboard. User name: langflow")
 
 
+def stop(on):
+    """While the stop file exists, the guard lets Claude Code agents read only."""
+    if on:
+        rules.STOP.parent.mkdir(parents=True, exist_ok=True)
+        rules.STOP.write_text("stop", encoding="utf-8")
+        print("Stop is ON. Claude Code agents in this folder may only read. To go on: hive go")
+        print("It does not end a program that is already running, and Codex does not read it.")
+    else:
+        rules.STOP.unlink(missing_ok=True)
+        print("Stop is off. Agents may work again.")
+    return 0
+
+
 def main(argv=None):
     p = argparse.ArgumentParser(prog="hive", description=__doc__)
     p.add_argument("what", choices=["claude", "glm", "codex", "codex-local", "codex-glm",
-                                    "inputs", "status", "langflow", "langflow-password"])
+                                    "inputs", "status", "check", "stop", "go", "langflow", "langflow-password"])
     p.add_argument("--trace", action="store_true",
                    help="send this session to LangSmith. Messages and tool output are uploaded, so public work only")
     p.add_argument("--dry-run", action="store_true", help="show what would start, without key values")
@@ -142,6 +156,10 @@ def main(argv=None):
         for tool in ("claude", "codex", "ollama"):
             print(f"{tool}: {'found' if shutil.which(tool) else 'not installed'}")
         return 0
+    if a.what == "check":
+        return subprocess.call([sys.executable, str(ROOT / "tools" / "guard" / "scan.py"), "--health"], cwd=ROOT)
+    if a.what in ("stop", "go"):
+        return stop(a.what == "stop")
     if a.what == "langflow-password":
         return copy_langflow_password()
     cmd, env = langflow() if a.what == "langflow" else build(a.what, a.trace)

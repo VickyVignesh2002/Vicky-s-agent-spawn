@@ -51,6 +51,7 @@ This folder holds ready-made agents, tasks and tools. It is not an app. Claude C
 - **Sources:** every outside fact needs a link and a date. Say "not found" when it is not found.
 - **No LinkedIn automation. No AI reading of Telegram data. No real stock orders.**
 - **Files outside this project:** only through `tools/files/tidy.py`, which can undo its moves.
+- **The guard:** `tools/guard/` checks these rules in code. If it stops something, tell the user. Do not look for a way around it.
 - Write in simple English.
 
 ## Helpers
@@ -61,6 +62,8 @@ This folder holds ready-made agents, tasks and tools. It is not an app. Claude C
 | Small job on a local or free model | `uv run python tools/models/ask.py --task summarize --privacy public --in FILE` |
 | Module memory | `uv run python tools/rag/rag.py search --module r2 "words"` |
 | Check links and quotes | `uv run python tools/gate/check_citations.py DRAFT.md` |
+| Safety check of keys, private files and Git | `.\hive check` |
+| Let agents only read, then work again | `.\hive stop`, `.\hive go` |
 | Tidy files with undo | `uv run python tools/files/tidy.py scan FOLDER` |
 
 ## Changing agents
