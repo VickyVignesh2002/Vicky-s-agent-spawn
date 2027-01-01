@@ -77,13 +77,17 @@ def make_server(port=0, token=None):
             self.reply(200, page.encode(), "text/html; charset=utf-8")
 
         def do_POST(self):
+            try:
+                length = int(self.headers.get("Content-Length") or 0)
+            except ValueError:
+                length = -1
+            if not 0 <= length <= 200_000:
+                return self.reply(413, {"error": "too large"})
+            raw = self.rfile.read(length)    # read before refusing, or Windows may cut the connection before our answer
             if not self.trusted_host() or not secrets.compare_digest(self.headers.get("X-Hive-Token", ""), token):
                 return self.reply(403, {"error": "not allowed"})
-            length = int(self.headers.get("Content-Length") or 0)
-            if length > 200_000:
-                return self.reply(413, {"error": "too large"})
             try:
-                data = json.loads(self.rfile.read(length) or b"{}")
+                data = json.loads(raw or b"{}")
             except ValueError:
                 return self.reply(400, {"error": "bad request"})
             if self.path == "/status":

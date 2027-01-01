@@ -92,9 +92,7 @@ def safe_math(text):
     return "^^" not in text and all(len(n) == 1 and not n.isalpha() or n in MATH for n in names) and all(b in ENVIRONMENTS for b in blocks)
 
 
-def safe_raw(text):
-    text = text.strip()
-    return text in (r"\newpage", r"\pagebreak", r"\clearpage") or clean(text) == text
+PAGE_BREAKS = (r"\newpage", r"\pagebreak", r"\clearpage")
 
 
 def _as_lines(text):
@@ -117,7 +115,9 @@ def safe_document(node, changed):
     if kind == "Math" and not safe_math(node["c"][1]):
         changed.append(node["c"][1])
         return {"t": "Code", "c": [no_attributes, node["c"][1]]}
-    if kind in ("RawInline", "RawBlock") and not node["c"][0].startswith("html") and not safe_raw(node["c"][1]):
+    # No inline LaTeX is kept: \i followed by the plain text "nput" would join into \input.
+    if kind in ("RawInline", "RawBlock") and not node["c"][0].startswith("html") and not (
+            kind == "RawBlock" and node["c"][1].strip() in PAGE_BREAKS):
         changed.append(node["c"][1])
         return {"t": "Code", "c": [no_attributes, node["c"][1]]} if kind == "RawInline" else _as_lines(node["c"][1])
     return {k: safe_document(v, changed) for k, v in node.items()}

@@ -442,3 +442,14 @@ def test_docx_reader_limits_nested_text(monkeypatch, tmp_path, script):
     monkeypatch.setattr(mod, "MAX_DOCX_TEXT_CHARS", 1000)
     with pytest.raises(mod.DocxError, match="exceeds the limit"):
         mod.read_docx(docx(3, "x" * 400))
+
+
+def test_no_inline_latex_survives_to_join_its_neighbour():
+    def raw(x):
+        return {"t": "RawInline", "c": ["tex", x]}
+    for parts in ([raw(r"\i"), {"t": "Str", "c": "nput secret"}], [raw(r"\i"), raw("nput secret")], [raw("^"), raw("^5cinput secret")],
+                  [raw(r"\textbf{x}")], [raw(r"\newpage")]):
+        out = tex_clean.safe_document([{"t": "Para", "c": parts}], [])
+        assert "RawInline" not in json.dumps(out)
+    assert not tex_clean.safe_math("x\\")       # a formula cannot end in half a command
+    assert tex_clean.safe_document([{"t": "RawBlock", "c": ["tex", r"\newpage \i"]}], [])[0]["t"] == "LineBlock"
