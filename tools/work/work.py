@@ -11,9 +11,11 @@ import datetime
 import hashlib
 import json
 import pathlib
+import re
 import shutil
 import subprocess
 import sys
+import urllib.parse
 
 import yaml
 
@@ -32,8 +34,43 @@ def today():
 
 # W2 leads
 
+HOST = re.compile(r"(?=.{4,253}$)([a-z0-9]([a-z0-9-]{0,61}[a-z0-9])?\.)+[a-z][a-z0-9-]*[a-z0-9]")
+SITE_COLUMNS = ("domain", "website", "email")
+
+
 def domain(text):
-    return text.strip().lower().split("://")[-1].split("/")[0].split("@")[-1].removeprefix("www.")
+    """One name for a website or mail address, however it is written. A text that cannot be read stops the work."""
+    try:
+        link = text.strip()
+        if re.search(r"[\s,;\\]", link) or link.count("@") > 1:  # two addresses in one cell would hide the first
+            raise ValueError
+        host = urllib.parse.urlsplit(link if "://" in link else "//" + link).hostname or ""
+        host = host.rstrip(".").encode("idna").decode("ascii").lower().removeprefix("www.")
+    except ValueError:
+        host = ""
+    if not HOST.fullmatch(host):
+        raise ValueError(f"{text!r} is not a website or mail address")
+    return host
+
+
+def blocked_sites(path):
+    """Read do-not-contact.csv. With a header, use its domain, website and email columns. Without one, use the first column."""
+    if not path.exists():
+        return set()
+    with open(path, encoding="utf-8-sig", newline="") as f:
+        rows = list(csv.reader(f))
+    head = [c.strip().lower() for c in rows[0]] if rows else []
+    use = [i for i, c in enumerate(head) if c in SITE_COLUMNS]
+    found = set()
+    for n, row in enumerate(rows[1:] if use else rows, 2 if use else 1):
+        if not any(c.strip() for c in row):
+            continue
+        cells = [row[i] for i in (use or [0]) if i < len(row) and row[i].strip()]
+        try:
+            found |= {domain(c) for c in cells or [""]}
+        except ValueError as e:
+            raise ValueError(f"do-not-contact.csv, line {n}: {e}. Nothing was scored.") from None
+    return found
 
 
 def safe_cell(value):
@@ -73,16 +110,14 @@ def score(leads, blocked, cfg, day):
 
 def score_file(path):
     with open(path, encoding="utf-8-sig", newline="") as f:
-        leads = list(csv.DictReader(f))
-    block = path.with_name("do-not-contact.csv")
-    blocked = [line.split(",")[0] for line in block.read_text(encoding="utf-8-sig").splitlines()] if block.exists() else []
-    rows, removed = score(leads, blocked, config("02-lead-researcher"), today())
+        reader = csv.DictReader(f)
+        leads, fields = list(reader), list(reader.fieldnames or [])
+    rows, removed = score(leads, blocked_sites(path.with_name("do-not-contact.csv")), config("02-lead-researcher"), today())
     shutil.copy2(path, path.with_name(f"{path.stem}-before-{datetime.datetime.now():%Y%m%d-%H%M%S}.csv"))
-    if rows:
-        with open(path, "w", encoding="utf-8-sig", newline="") as f:
-            w = csv.DictWriter(f, rows[0])
-            w.writeheader()
-            w.writerows({k: safe_cell(v) for k, v in r.items()} for r in rows)
+    with open(path, "w", encoding="utf-8-sig", newline="") as f:  # also with no rows left, so that a blocked lead never stays
+        w = csv.DictWriter(f, list(rows[0]) if rows else fields)
+        w.writeheader()
+        w.writerows({k: safe_cell(v) for k, v in r.items()} for r in rows)
     return rows, removed
 
 
@@ -108,20 +143,27 @@ def gh(*args):
 
 
 def collect(product, known):
-    """Read only. `known` holds critical problems you know about that are not GitHub issues yet."""
+    """Read only. Only the named workflow on the newest commit of the branch counts as a test.
+    `known` holds critical problems you know about that are not GitHub issues yet."""
+    if not product.get("workflow"):
+        raise ValueError(f"{product['name']}: name its test workflow in the W5 config, for example workflow: checks.yml")
     repo = [] if product["repository"] == "." else ["--repo", product["repository"]]
-    branch = ["--branch", product["branch"]] if product.get("branch") else []
-    runs = gh("run", "list", *repo, *branch, "--status", "completed", "--limit", "1", "--json", "conclusion,headSha,createdAt,url")
+    place = "{owner}/{repo}" if product["repository"] == "." else product["repository"]
+    commit = gh("api", f"repos/{place}/commits/{urllib.parse.quote(product.get('branch') or 'HEAD', safe='')}")["sha"]
+    runs = gh("run", "list", *repo, "--workflow", product["workflow"], "--commit", commit, "--status", "completed", "--limit", "1", "--json", "conclusion,headSha,url")
+    runs = [r for r in runs if r["headSha"] == commit]
     releases = gh("release", "list", *repo, "--limit", "1", "--json", "tagName,publishedAt")
     issues = gh("issue", "list", *repo, "--state", "open", "--label", "critical", "--limit", "100", "--json", "number,title")
     critical = [f"#{i['number']} {i['title']}" for i in issues] + list(known)
-    return {"tests_pass": bool(runs) and runs[0]["conclusion"] == "success", "test_run": runs[0]["url"] if runs else None,
-            "version": releases[0]["tagName"] if releases else (runs[0]["headSha"][:7] if runs else "unknown"),
+    return {"tests_pass": bool(runs) and runs[0]["conclusion"] == "success", "test_run": runs[0]["url"] if runs else None, "commit": commit,
+            "version": releases[0]["tagName"] if releases else commit[:7],
             "release_exists": bool(releases), "user_guide_exists": (ROOT / product["guide"]).is_file() if product.get("guide") else False,
             "open_critical_issues": len(critical), "critical": critical}
 
 
 # W3 audit chain
+# The chain finds changes made by mistake. Somebody who can write the file can also build a new chain.
+# Only a code from audit_head, kept by the user in another place, can show that.
 
 def sha(data):
     return hashlib.sha256(data).hexdigest()
@@ -133,6 +175,12 @@ def content(path):
 
 def audit_lines(log):
     return log.read_text(encoding="utf-8").splitlines() if log.exists() else []
+
+
+def audit_head(log):
+    """Line count and hash of the last line. The user keeps it outside this folder."""
+    lines = audit_lines(log)
+    return f"{len(lines)}:{sha(lines[-1].encode()) if lines else FIRST}"
 
 
 def audit_add(log, record, action):
@@ -148,9 +196,17 @@ def audit_add(log, record, action):
     return row
 
 
-def audit_check(log, skip=None):
-    """Problems found. The last hash of each record must match its file. `skip` is a record that is about to be logged again."""
+def audit_check(log, skip=None, expect=None):
+    """Problems found. The last hash of each record must match its file. `skip` is a record that is about to be logged again.
+    `expect` is an earlier code from audit_head. That line must still be there, unchanged."""
     bad, previous, last = [], FIRST, {}
+    if expect is not None:
+        if not re.fullmatch(r"[1-9]\d*:[0-9a-f]{64}", expect):
+            raise ValueError("The kept code must look like 12:64 letters and numbers")
+        count, value = expect.split(":")
+        lines = audit_lines(log)
+        if len(lines) < int(count) or sha(lines[int(count) - 1].encode()) != value:
+            bad.append(f"kept code: line {count} is missing or was changed, so the trail was cut or written again")
     for n, line in enumerate(audit_lines(log), 1):
         try:
             row = json.loads(line)
@@ -182,7 +238,7 @@ def main(argv=None):
     a = sub.add_parser("audit-add")
     a.add_argument("record", type=pathlib.Path)
     a.add_argument("--action", choices=["accepted", "replaced", "reviewed"], default="accepted")
-    sub.add_parser("audit-check")
+    sub.add_parser("audit-check").add_argument("--expect", help="the code you kept from an earlier audit-add")
     o = p.parse_args(argv)
     log = ROOT / "workspace/w3/audit.jsonl"
     if o.command == "score":
@@ -206,10 +262,12 @@ def main(argv=None):
         record = o.record.resolve()
         if record.parent != (log.parent / "records").resolve():
             sys.exit("Records must be in workspace/w3/records")
-        print(audit_add(log, record, o.action)["sha256"])
+        audit_add(log, record, o.action)
+        print(f"Logged {record.name}. Keep this code outside this folder: {audit_head(log)}")
     else:
-        bad = audit_check(log)
-        print("\n".join(bad) if bad else f"The audit trail is complete: {len(audit_lines(log))} lines")
+        bad = audit_check(log, expect=o.expect)
+        note = "It matches the code you kept." if o.expect else "Without a kept code, this cannot show that the whole file was written again."
+        print("\n".join(bad) if bad else f"No change found in {len(audit_lines(log))} lines. {note}")
         sys.exit(1 if bad else 0)
 
 

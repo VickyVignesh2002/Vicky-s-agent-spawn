@@ -2,8 +2,8 @@
 enabled: true
 privacy: work
 gate: G2                      # G3 for first contact and proposals
-products:                     # repository "." is this folder, or use "owner/name"
-  - {name: Hive, repository: ".", branch: feat/agents, guide: RUNBOOK.md, status_source: github}
+products:                     # repository "." is this folder, or use "owner/name". workflow is the test file on GitHub
+  - {name: Hive, repository: ".", branch: feat/agents, guide: RUNBOOK.md, workflow: checks.yml, status_source: github}
 readiness:
   ready_when:
     tests_pass: true
