@@ -14,6 +14,7 @@ import yaml
 
 ROOT = pathlib.Path(__file__).resolve().parents[2]
 sys.path.insert(0, str(ROOT / "tools"))
+from models.ask import find_secrets  # noqa: E402
 from vault import vault  # noqa: E402
 
 PROFILE = ROOT / "config" / "profile.local.yaml"
@@ -38,7 +39,8 @@ def save(data):
     answers = data.get("answers")
     if isinstance(answers, dict):
         clean = {str(k)[:60]: str(v).strip()[:4000] for k, v in answers.items()}
-        hit = [k for k, v in clean.items() if any(w in v.lower() for w in ("-----begin", "nvapi-", "gsk_", "lsv2_", "sk-or-"))]
+        hit = [k for k, v in clean.items() if {"API key", "private key"} & set(find_secrets(v))
+               or any(w in v.lower() for w in ("-----begin", "nvapi-", "gsk_", "lsv2_", "sk-or-"))]
         if hit:
             problems.append("These answers look like keys and were not saved: " + ", ".join(hit))
         merged = {**read_profile(), **{k: v for k, v in clean.items() if k not in hit}}

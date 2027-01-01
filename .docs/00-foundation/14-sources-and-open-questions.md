@@ -34,7 +34,6 @@ Answer these in `input.html` (run `hive inputs`), or in chat. Never put keys in 
 - The exact order-rate limit in the NSE documents, because that file did not load
 - Country coverage and limits of the Adzuna job API
 - NVIDIA's trial limits and terms
-- Exact Gemini model names for the free tier. Check `config/models.yaml` after you add a key.
 - If ordinary uploads through Telegram Drive can lead to a ban
 - Which free sources to use for retraction, patent and clinical-trial checks. They will be chosen when R1 and R3 are built.
 - Quality of the open-source skills. I checked that they exist, not how well they work.

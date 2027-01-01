@@ -23,7 +23,7 @@ providers:
     base_url: https://api.groq.com/openai/v1
     key: GROQ_API_KEY
     privacy: [public]
-    models: { small: "openai/gpt-oss-20b", large: "openai/gpt-oss-120b" }
+    models: { small: "openai/gpt-oss-120b", large: "openai/gpt-oss-120b" }   # the 20b model is blocked in this Groq account
   nvidia:
     base_url: https://integrate.api.nvidia.com/v1
     key: NVIDIA_API_KEY

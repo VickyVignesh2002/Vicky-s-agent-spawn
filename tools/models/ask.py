@@ -25,7 +25,7 @@ from vault import vault  # noqa: E402
 
 SECRET_PATTERNS = {
     "private key": r"-----BEGIN [A-Z ]*PRIVATE KEY-----",
-    "API key": r"\b(?:sk-[A-Za-z0-9_-]{20,}|nvapi-[\w-]{20,}|gsk_\w{20,}|xai-\w{20,}|AIza[\w-]{30,}|gh[pousr]_\w{30,}|lsv2_\w{20,}|AKIA[A-Z0-9]{16})",
+    "API key": r"\b(?:sk-[A-Za-z0-9_-]{20,}|nvapi-[\w-]{20,}|gsk_\w{20,}|xai-\w{20,}|AIza[\w-]{30,}|gh[pousr]_\w{30,}|lsv2_\w{20,}|AKIA[A-Z0-9]{16}|AQ\.[\w-]{30,}|[0-9a-f]{32}\.\w{12,})",
     "password": r"(?i)\b(?:password|passwd|passcode|otp|cvv)\b\s*(?:is|:|=)\s*\S{3,}",
     "card number": r"\b(?:\d[ -]?){15}\d\b",
 }

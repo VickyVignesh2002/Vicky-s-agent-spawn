@@ -21,6 +21,8 @@ Nineteen ready-made agent teams for personal life, work and research. There is n
 | `hive status` | Shows which keys exist and how many GLM days are left |
 | `hive langflow` | Langflow canvas at http://127.0.0.1:7860 |
 
+GLM sessions use their own Claude folder in `.runtime/`, so your memory notes, connectors and personal plugins are not loaded there.
+
 Inside a session, say "use nvidia for this", or type `/hive-model` for advice. From a phone or browser, run `/remote-control` in a Claude session and open [claude.ai/code](https://claude.ai/code).
 
 ## Modules

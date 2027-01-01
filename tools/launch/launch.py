@@ -26,6 +26,19 @@ GLM_ENV = {  # from https://docs.z.ai/devpack/tool/claude, read on 2027-01-01
 }
 
 
+# GLM sessions get their own Claude folder, so your memory notes, session log, account and personal plugins
+# are not sent to Z.ai. Project rules, agents and skills still load from this folder.
+GLM_HOME = ROOT / ".runtime" / "claude-glm"
+
+
+def glm_home():
+    GLM_HOME.mkdir(parents=True, exist_ok=True)
+    state = GLM_HOME / ".claude.json"
+    if not state.exists():
+        state.write_text('{"hasCompletedOnboarding": true}', encoding="utf-8")
+    return str(GLM_HOME)
+
+
 def need(name):
     value = vault.get(name)
     if not value:
@@ -53,7 +66,8 @@ def build(engine, trace=False):
         cmd = ["claude"]
     elif engine == "glm":
         cmd, env = ["claude"], {**GLM_ENV, "ANTHROPIC_AUTH_TOKEN": need("GLM_API_KEY"),
-                                "CLAUDE_CODE_SUBPROCESS_ENV_SCRUB": "1"}
+                                "CLAUDE_CODE_SUBPROCESS_ENV_SCRUB": "1",
+                                "CLAUDE_CONFIG_DIR": glm_home(), "CLAUDE_CODE_DISABLE_AUTO_MEMORY": "1"}
     elif engine == "codex":
         cmd = ["codex"]
     elif engine == "codex-local":
@@ -64,6 +78,8 @@ def build(engine, trace=False):
         env = {"GLM_API_KEY": need("GLM_API_KEY")}
     else:
         raise ValueError(engine)
+    if trace and engine == "glm":
+        sys.exit("Tracing is not available in GLM sessions. Use: hive --trace claude")
     if trace:
         key = need("LANGSMITH_API_KEY")
         env["TRACE_TO_LANGSMITH"] = "true"

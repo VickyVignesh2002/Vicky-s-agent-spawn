@@ -453,3 +453,18 @@ def test_no_inline_latex_survives_to_join_its_neighbour():
         assert "RawInline" not in json.dumps(out)
     assert not tex_clean.safe_math("x\\")       # a formula cannot end in half a command
     assert tex_clean.safe_document([{"t": "RawBlock", "c": ["tex", r"\newpage \i"]}], [])[0]["t"] == "LineBlock"
+
+
+def test_glm_session_does_not_load_personal_claude_data(monkeypatch, tmp_path):
+    monkeypatch.setattr(launch, "GLM_HOME", tmp_path / "glm")
+    monkeypatch.setattr(launch, "need", lambda n: "k")
+    _, env = launch.build("glm")
+    assert env["CLAUDE_CONFIG_DIR"] == str(tmp_path / "glm") and env["CLAUDE_CODE_DISABLE_AUTO_MEMORY"] == "1"
+    assert "CLAUDE_CONFIG_DIR" not in launch.build("claude")[1]
+    with pytest.raises(SystemExit):
+        launch.build("glm", trace=True)
+
+
+@pytest.mark.parametrize("key", ["AQ." + "Ab8RN6Jj" * 6, "0123456789abcdef" * 2 + ".Ab1Cd2Ef3Gh4Ij5K"])
+def test_new_key_shapes_are_recognised(key):
+    assert ask.find_secrets(f"my key is {key}") == ["API key"]
