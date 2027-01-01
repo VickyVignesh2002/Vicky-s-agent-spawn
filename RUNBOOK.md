@@ -17,7 +17,7 @@ Agents exist only while a task runs. Nothing runs in the background, and nothing
 
 ## 2. Status
 
-| Part | Status on 1 January 2027 |
+| Part | Status on 2 January 2027 |
 |---|---|
 | Worker and checker agents | 10 ready. Claude Code loads all of them. |
 | Specialist roles | 132 ready, as role files that the workers read |
@@ -44,12 +44,12 @@ Agents exist only while a task runs. Nothing runs in the background, and nothing
 | P7 Hiring | `/hive-jobs` | Yes, after you give job titles and countries | Find jobs |
 | P8 Survey and interview | `/hive-interview` | Yes, in text. Voice is not installed. | Not yet |
 | P9 Stock research and paper trading | `/hive-stocks` | Yes, for research and paper trades. Indian prices need a Claude session. | Not yet |
-| W1 Meeting strategist | `/hive-meeting` | Yes. Calendar reading needs a sign-in. | Not yet |
-| W2 Lead researcher | `/hive-leads` | After you say what you sell and to whom | Not yet |
-| W3 Decision journal | `/hive-decisions` | Yes, for this project | Not yet |
-| W4 Competitor watcher | `/hive-competitors` | After you name your competitors | Not yet |
-| W5 Product to deployment | `/hive-deploy` | After you name a product and its repository | Not yet |
-| W6 Work researcher | `/hive-work-research` | Yes | Not yet |
+| W1 Meeting strategist | `/hive-meeting` | Yes. Calendar reading needs a sign-in. | Prepare a meeting, with public facts |
+| W2 Lead researcher | `/hive-leads` | After you say what you sell and to whom | Lead list with six companies, from an example profile |
+| W3 Decision journal | `/hive-decisions` | Yes, for this project | Find decisions in Git history. No record saved yet |
+| W4 Competitor watcher | `/hive-competitors` | After you name your competitors | Market comparison with five free tools |
+| W5 Product to deployment | `/hive-deploy` | Yes, for Hive. Name a product and its repository for others | Check product status, for Hive |
+| W6 Work researcher | `/hive-work-research` | Yes | Legal and compliance question |
 | R1 Literature review | `/hive-literature` | Yes | Not yet |
 | R2 Deep web research | `/hive-deep-web` | Yes | Cited answer |
 | R3 Radar | `/hive-radar` | Yes, after you add a first watch | Not yet |

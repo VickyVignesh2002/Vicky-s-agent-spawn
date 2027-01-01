@@ -56,7 +56,7 @@ def problems():
             for link in re.findall(r"\]\((?!https?:|#)([^)#\s]+)", g.read_text(encoding="utf-8")):
                 if not (g.parent / link).exists():
                     bad.append(f"{g.relative_to(ROOT).as_posix()}: broken link {link}")
-            for script in re.findall(r"\btools/(?:models|rag|gate|files|vault|launch)/\w+\.py", g.read_text(encoding="utf-8")):
+            for script in re.findall(r"\btools/(?:models|rag|gate|files|vault|launch|work)/\w+\.py", g.read_text(encoding="utf-8")):
                 if not (ROOT / script).exists():
                     bad.append(f"{g.relative_to(ROOT).as_posix()}: missing script {script}")
     for rel, text in sync.build().items():

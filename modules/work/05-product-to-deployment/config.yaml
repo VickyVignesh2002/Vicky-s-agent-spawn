@@ -2,7 +2,8 @@
 enabled: true
 privacy: work
 gate: G2                      # G3 for first contact and proposals
-products: []                  # example: {name: "", repository: "owner/name", status_source: github}
+products:                     # repository "." is this folder, or use "owner/name"
+  - {name: Hive, repository: ".", branch: feat/agents, guide: RUNBOOK.md, status_source: github}
 readiness:
   ready_when:
     tests_pass: true
