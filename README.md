@@ -9,7 +9,7 @@ Nineteen ready-made agent teams for personal life, work and research. There is n
 3. Run `hive inputs` (in PowerShell: `.\hive inputs`). It opens [input.html](input.html), where you add keys and answers.
 4. Run `hive claude`, then type a request or a command such as `/hive-literature`.
 
-**How to use it day to day:** see the [run book](RUNBOOK.md).
+**How to use it day to day:** see the [run book](RUNBOOK.md). **What each team does, with a block diagram:** open [USECASES.html](USECASES.html) in a browser.
 
 ## Choose the engine
 

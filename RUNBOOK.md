@@ -1,6 +1,6 @@
 # Run book
 
-How to use the agents day to day. For the design, see [.docs](.docs/README.md).
+How to use the agents day to day. For a block diagram of each module, open [USECASES.html](USECASES.html). For the design, see [.docs](.docs/README.md).
 
 ## 1. The idea in one minute
 

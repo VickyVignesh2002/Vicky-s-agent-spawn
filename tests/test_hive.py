@@ -37,6 +37,15 @@ def test_modules_fit_together():
     assert check.problems() == []
 
 
+def test_use_case_page_is_up_to_date():
+    from build import usecases
+    mods = usecases.load()
+    assert len(mods) == 19
+    for m in mods:
+        assert m["steps"] - {"gate", "main"} <= m["used"] <= m["steps"] | {"main"}, m["id"]
+    assert usecases.PAGE.read_text(encoding="utf-8") == usecases.build(), "Run: uv run python tools/build/usecases.py"
+
+
 def test_nineteen_modules_and_both_engines():
     want = sync.build()
     assert len(list((ROOT / "modules").glob("*/*/MODULE.md"))) == 19
