@@ -388,3 +388,57 @@ def test_formatter_cleans_by_default_and_reports_it(monkeypatch, tmp_path, capsy
     assert "Cleaned k1: title, doi" in err and "Cleaned k2" not in err
     kept = fmt.BibTeXFormatter(trusted=True).format_file(str(bib))
     assert r"\input{secret} {DNA}" in kept and r"\indoi:put" in kept      # opt-out keeps text and joins nothing
+
+
+def test_markdown_export_escapes_web_text(monkeypatch):
+    search = skill_script(monkeypatch, "sci-literature-review", "search_databases")
+    bad = {"title": "T\n\n# Fake ![x](http://127.0.0.1/)", "authors": "A_B", "year": 2026, "source": "s", "abstract": r"$\input{s}$ <script> [@k]",
+           "doi": "10.1/x](http://evil.test) [", "url": "javascript:alert(1)", "citations": 0}
+    good = {"title": "Plain", "doi": "10.1002/(SICI)1097", "url": "https://a.test/b_c?d=1"}
+    out = search.format_search_results([bad, good], "markdown")
+    assert "\n# Fake" not in out and r"\!\[x\]" in out and r"\$\\input\{s\}\$ \<script\> \[\@k\]" in out
+    assert not re.search(r"(?<!\\)\]\(http://evil", out) and "**URL**: javascript:alert(1)" in out and "**Citations**: 0" in out
+    assert "(https://doi.org/10.1002/%28SICI%291097)" in out and "<https://a.test/b_c?d=1>" in out
+
+
+def test_only_known_math_runs():
+    for good in (r"\frac{a}{b} \leq \sum_{i=1}^{n} x_i", r"\begin{pmatrix}1 & 2 \\\\ 3 & 4\end{pmatrix}", r"\text{loss} = \hat{y}\,\%", "x^2"):
+        assert tex_clean.safe_math(good), good
+    for bad in (r"\input{x}", r"\begin{input}{x}", r"\begin {input}", r"\csname input\endcsname", r"^^5cinput{x}", r"\def\a{b}", r"\write18{x}",
+                r"\openin1=x", r"\x5cinput", r"\UseName{input}"):
+        assert not tex_clean.safe_math(bad), bad
+
+
+def test_document_filter_covers_header_body_and_references():
+    evil, ok = r"\input{s}", r"\alpha"
+    doc = {"pandoc-api-version": [1, 23], "meta": {"header-includes": {"t": "MetaBlocks", "c": []}, "title": {"t": "MetaInlines", "c": [{"t": "Math", "c": [{"t": "InlineMath"}, evil]}]}},
+           "blocks": [{"t": "Para", "c": [{"t": "RawInline", "c": ["latex", evil]}, {"t": "Math", "c": [{"t": "InlineMath"}, ok]}]},
+                      {"t": "RawBlock", "c": ["tex", evil]}, {"t": "RawBlock", "c": ["tex", r"\newpage"]},
+                      {"t": "CodeBlock", "c": [["", [], []], "a\n\\end{verbatim}" + evil]}, {"t": "CodeBlock", "c": [["", [], []], "print(1)"]}]}
+    changed = []
+    out = tex_clean.safe_document(doc, changed)
+    assert changed == ["header-includes"] + [evil] * 3 and "header-includes" not in out["meta"]
+    assert [b["t"] for b in out["blocks"]] == ["Para", "LineBlock", "RawBlock", "LineBlock", "CodeBlock"]
+    assert [x["t"] for x in out["blocks"][0]["c"]] == ["Code", "Math"] and out["meta"]["title"]["c"][0]["t"] == "Code"
+
+
+@pytest.mark.parametrize("script", ["number_lines", "batch_prepare"])
+def test_docx_reader_limits_nested_text(monkeypatch, tmp_path, script):
+    import importlib
+    import zipfile
+    monkeypatch.syspath_prepend(str(SKILLS.parents[2] / "personal/08-survey-interview/skills/ali-interview-mapper/scripts"))
+    mod = importlib.import_module(script)
+
+    def docx(depth, text):
+        path = tmp_path / f"{depth}.docx"
+        body = "<w:p>" * depth + f"<w:r><w:t>{text}</w:t></w:r>" + "</w:p>" * depth
+        with zipfile.ZipFile(path, "w", zipfile.ZIP_DEFLATED) as z:
+            z.writestr("word/document.xml", f'<w:document xmlns:w="{mod._W_NS}"><w:body>{body}</w:body></w:document>')
+        return path
+
+    assert mod.read_docx(docx(2, "hello")) == "hello\nhello"
+    with pytest.raises(mod.DocxError, match="nested"):
+        mod.read_docx(docx(17, "x"))
+    monkeypatch.setattr(mod, "MAX_DOCX_TEXT_CHARS", 1000)
+    with pytest.raises(mod.DocxError, match="exceeds the limit"):
+        mod.read_docx(docx(3, "x" * 400))

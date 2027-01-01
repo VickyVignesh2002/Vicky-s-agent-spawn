@@ -36,6 +36,10 @@ _W_T = f"{_W_NS}{_NS_SEP}t"
 # An untrusted .docx inflates two ways: 0.6 MB of archive expands to 208 MB of XML,
 # and 700 bytes of DTD with nested entities expand to gigabytes.
 MAX_DOCX_XML_BYTES = 64 * 1024 * 1024
+# Text in a nested paragraph is copied once for each level, so depth and total output are limited too.
+# Changed in this project: see tools/build/skill_fixes.patch
+MAX_PARAGRAPH_DEPTH = 16
+MAX_DOCX_TEXT_CHARS = 32 * 1024 * 1024
 
 # Text addressed to the model rather than the interviewer: instruction hijacking and prompt markup.
 INJECTION_PATTERNS = [
@@ -97,11 +101,13 @@ def read_docx(path):
     (text boxes) — the same as root.iter() did before.
     """
     xml = _read_document_xml(path)
-    paragraphs, open_p, t_depth = [], [], 0
+    paragraphs, open_p, t_depth, emitted = [], [], 0, 0
 
     def start(name, attrs):
         nonlocal t_depth
         if name == _W_P:
+            if len(open_p) >= MAX_PARAGRAPH_DEPTH:
+                raise DocxError(f"paragraphs are nested more than {MAX_PARAGRAPH_DEPTH} deep")
             open_p.append((len(paragraphs), []))
             paragraphs.append(None)  # slot in document order, filled on close
         elif name == _W_T:
@@ -116,7 +122,11 @@ def read_docx(path):
             t_depth -= 1
 
     def chars(data):
+        nonlocal emitted
         if t_depth:
+            emitted += len(data) * len(open_p)
+            if emitted > MAX_DOCX_TEXT_CHARS:
+                raise DocxError(f"the text exceeds the limit of {MAX_DOCX_TEXT_CHARS} characters")
             for _, chunks in open_p:
                 chunks.append(data)
 

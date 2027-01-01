@@ -10,7 +10,7 @@ import math
 import re
 import sys
 from pathlib import Path
-from urllib.parse import unquote
+from urllib.parse import quote, unquote
 from typing import Dict, List
 from datetime import datetime
 
@@ -38,22 +38,32 @@ def format_search_results(results: List[Dict], output_format: str = 'json') -> s
         md += f"**Total Results**: {len(results)}\n\n"
 
         for i, result in enumerate(results, 1):
-            md += f"## {i}. {result.get('title', 'Untitled')}\n\n"
-            md += f"**Authors**: {result.get('authors', 'Unknown')}\n\n"
-            md += f"**Year**: {result.get('year', 'N/A')}\n\n"
-            md += f"**Source**: {result.get('source', 'Unknown')}\n\n"
+            # Values come from web services, so they are escaped and links must look like links.
+            def text(name, missing=''):
+                value = result.get(name)
+                return tex_clean.markdown(missing if value is None else value)
+
+            doi, url = str(result.get('doi') or '').strip(), str(result.get('url') or '').strip()
+            md += f"## {i}. {text('title', 'Untitled')}\n\n"
+            md += f"**Authors**: {text('authors', 'Unknown')}\n\n"
+            md += f"**Year**: {text('year', 'N/A')}\n\n"
+            md += f"**Source**: {text('source', 'Unknown')}\n\n"
 
             if result.get('abstract'):
-                md += f"**Abstract**: {result['abstract']}\n\n"
+                md += f"**Abstract**: {text('abstract')}\n\n"
 
-            if result.get('doi'):
-                md += f"**DOI**: [{result['doi']}](https://doi.org/{result['doi']})\n\n"
+            if re.fullmatch(r'10\.\d{4,9}/\S+', doi):
+                md += f"**DOI**: [{text('doi')}](https://doi.org/{quote(doi, safe='/')})\n\n"
+            elif doi:
+                md += f"**DOI**: {text('doi')}\n\n"
 
-            if result.get('url'):
-                md += f"**URL**: {result['url']}\n\n"
+            if re.fullmatch(r'https?://[^\s<>"\\{}|^`]+', url):
+                md += f"**URL**: <{url}>\n\n"
+            elif url:
+                md += f"**URL**: {text('url')}\n\n"
 
             if result.get('citations') is not None:
-                md += f"**Citations**: {result['citations']}\n\n"
+                md += f"**Citations**: {text('citations')}\n\n"
 
             md += "---\n\n"
 
