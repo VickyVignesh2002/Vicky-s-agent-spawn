@@ -19,6 +19,7 @@ Run tasks with [agents/RUN.md](../../../agents/RUN.md). Design notes: [simple](.
 |---|---|---|
 | [Build my fact list](tasks/build-profile.md) | "Update my job profile from my website" | A1 |
 | [Find matching jobs](tasks/find-jobs.md) | "Find jobs that fit me" | A1 |
+| [Find jobs posted today](tasks/daily-new-jobs.md) | "Show me today's new jobs" | A1 |
 | [Hiring signal analysis](tasks/hiring-signals.md) | "Which AI companies in the Gulf may hire soon?" | A1 |
 | [Prepare an application](tasks/application-pack.md) | "Prepare my application for this job" | A2 |
 | [Track and follow up](tasks/track-and-follow-up.md) | "What is happening with my applications?" | A2 |
@@ -50,4 +51,4 @@ The gate (`hive-validator`, `hive-citation-checker`, `hive-verifier`, `hive-crit
 
 - Target job titles, countries and minimum pay
 - Your confirmation of each fact, including the 3 years wording
-- Company board names to follow
+- Company board names to follow, one on each line in `workspace/p7/boards.txt`

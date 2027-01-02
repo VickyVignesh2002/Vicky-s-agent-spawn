@@ -16,7 +16,7 @@ Say: "Find jobs that fit me"
 2. job-collector: collect and merge openings
 3. fit-scorer: score each job out of 100 by code. Then read the must-haves and drop any job where the user lacks one, even with a high score. Keep 80 or more
 4. company-checker: check the top ten
-5. gate: G1, check that each job is still open. Take the date from the employer's own page or hiring post, because job sites often show old jobs as new. Drop jobs older than 60 days
+5. gate: G1, check that each job is still open. Take the date from the employer's own page or hiring post, because job sites often show old jobs as new. Drop jobs older than max_age_days. Open each link in a real browser, because a dead page can still answer with status 200
 6. main: where pay is not published, add an expected range with its source. Mark it "expected", never as the employer's offer
 7. main: publish the shortlist as a table artifact (a private page). In Codex, or if artifacts are not available, save the same table as an HTML file
 
