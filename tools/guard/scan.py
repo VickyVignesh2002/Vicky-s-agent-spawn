@@ -19,6 +19,7 @@ sys.path.insert(0, str(pathlib.Path(__file__).resolve().parents[1]))
 from guard import rules  # noqa: E402
 
 BIG = 5_000_000
+DIFF = ("--no-color", "--no-ext-diff", "--no-textconv", "--text", "--diff-filter=d")
 
 
 def git(*args, cwd=None):
@@ -29,6 +30,7 @@ def git(*args, cwd=None):
 
 
 def check_text(where, text, words):
+    text = text.replace("\0", "")      # so text saved as UTF-16 is read too
     bad = [f"{where}: {kind}" for kind in rules.find_keys(text)]
     if rules.count_private(text, words):
         bad.append(f"{where}: private word from your local list")
@@ -41,7 +43,7 @@ def check_path(path):
 
 def scan_diff(text, words, label=""):
     """Check the added lines of a diff, file by file."""
-    bad, path, added = [], None, []
+    bad, path, added, inside = [], None, [], False
 
     def done():
         if path:
@@ -50,8 +52,10 @@ def scan_diff(text, words, label=""):
     for line in text.split("\n"):
         if line.startswith("diff --git "):
             done()
-            path, added = line.rsplit(" b/", 1)[-1], []
-        elif line.startswith("+") and not line.startswith("+++ "):
+            path, added, inside = line.rsplit(" b/", 1)[-1].strip('"'), [], False
+        elif line.startswith("@@"):
+            inside = True
+        elif inside and line.startswith("+"):      # before the first @@, "+++" is only the file name
             added.append(line[1:])
     done()
     return bad
@@ -59,7 +63,7 @@ def scan_diff(text, words, label=""):
 
 def scan_staged(cwd=None, words=None):
     words = rules.private_words() if words is None else words
-    return scan_diff(git("diff", "--cached", "--no-color", "--no-ext-diff", "--diff-filter=d", cwd=cwd), words)
+    return scan_diff(git("diff", "--cached", *DIFF, cwd=cwd), words)
 
 
 def scan_commits(commits, cwd=None, words=None):
@@ -67,7 +71,7 @@ def scan_commits(commits, cwd=None, words=None):
     for c in commits:
         people = git("show", "-s", "--format=%an %ae %cn %ce%n%B", c, cwd=cwd)
         bad += check_text(f"{c[:7]} author or message", people, words)
-        bad += scan_diff(git("show", "--format=", "--no-color", "--no-ext-diff", "--diff-filter=d", "-m", c, cwd=cwd), words, c[:7] + " ")
+        bad += scan_diff(git("show", "--format=", *DIFF, "-m", c, cwd=cwd), words, c[:7] + " ")
     return bad
 
 
