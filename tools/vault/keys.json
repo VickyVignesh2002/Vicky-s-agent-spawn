@@ -1,0 +1,11 @@
+{
+  "GLM_API_KEY": "GLM coding plan",
+  "NVIDIA_API_KEY": "NVIDIA NIM",
+  "GEMINI_API_KEY": "Google Gemini",
+  "GROQ_API_KEY": "Groq",
+  "OPENROUTER_API_KEY": "OpenRouter",
+  "LANGSMITH_API_KEY": "LangSmith",
+  "ADZUNA_APP_ID": "Adzuna app ID",
+  "ADZUNA_APP_KEY": "Adzuna app key",
+  "HF_TOKEN": "Hugging Face"
+}

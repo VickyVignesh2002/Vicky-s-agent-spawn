@@ -1,0 +1,18 @@
+# Settings for R4 Concept research
+enabled: true
+gate: G2                       # G3 for contracts, large spending, health or safety
+privacy: private               # ideas stay with Claude and local models
+default_mode: full             # quick, full, debate
+always_run: [legal, financial, technical]
+optional_experts: [market, user, security, operations, ethics, domain]
+max_experts: 6
+parallel_experts: 3
+show_layers: true
+debate:
+  enabled: true
+  rounds: 2
+decision:
+  require_go_and_stop_tests: true
+  send_to_w3: ask
+watch_assumptions: ask
+risk_taste: medium             # small tests before large spending

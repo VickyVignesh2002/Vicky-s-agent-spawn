@@ -1,0 +1,56 @@
+{
+  "kwp": {
+    "repo": "anthropics/knowledge-work-plugins",
+    "licence": "Apache-2.0",
+    "commit": "cda82fc853026cda5cfac488ea6d931cf5c89859",
+    "licence_file": "LICENSE",
+    "copy": true,
+    "blocked": []
+  },
+  "fin": {
+    "repo": "anthropics/financial-services",
+    "licence": "Apache-2.0",
+    "commit": "18162e3e891fc005e5e44523e392e73a1a202da8",
+    "licence_file": "LICENSE",
+    "copy": true,
+    "blocked": []
+  },
+  "mkt": {
+    "repo": "coreyhaines31/marketingskills",
+    "licence": "MIT",
+    "commit": "47035bbd89c1b472dc54c011189d234d68e9c234",
+    "licence_file": "LICENSE",
+    "copy": true,
+    "blocked": []
+  },
+  "wsh": {
+    "repo": "wshobson/agents",
+    "licence": "MIT",
+    "commit": "6bd882757248cbe78282d8625b61fec169bf3045",
+    "licence_file": "LICENSE",
+    "copy": true,
+    "blocked": []
+  },
+  "ali": {
+    "repo": "alirezarezvani/claude-skills",
+    "licence": "MIT",
+    "commit": "7c0ac67af0f9f4043685519f9913c84b31fc658e",
+    "licence_file": "LICENSE",
+    "copy": true,
+    "blocked": []
+  },
+  "sci": {
+    "repo": "K-Dense-AI/scientific-agent-skills",
+    "licence": "MIT",
+    "commit": "cf1d86a151032053f89089b79f24642240b754cb",
+    "licence_file": "LICENSE.md",
+    "copy": true,
+    "blocked": []
+  },
+  "ant": {
+    "repo": "anthropics/skills",
+    "licence": "No repository licence shown",
+    "copy": false,
+    "why": "Use the version already on this laptop (`anthropic-skills:...`)"
+  }
+}

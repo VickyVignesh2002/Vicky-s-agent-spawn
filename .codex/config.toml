@@ -1,0 +1,4 @@
+# Codex reads this file only after you mark the project as trusted.
+# Model providers such as GLM cannot be set here. Use: hive codex-glm
+sandbox_mode = "workspace-write"
+approval_policy = "on-request"

@@ -1,0 +1,18 @@
+# Settings for W3 Decision journal
+enabled: true
+privacy: work
+gate: G1                      # G2 for decisions that are hard to undo
+capture:
+  projects: ["."]                 # this folder. Add others by full path.
+  from_git: true
+  from_meetings: true         # confirmed decisions from W1
+  session_sweep: manual       # no hook is installed
+records:
+  folder: "workspace/w3/records"
+  template: short             # short or full
+review:
+  default_after_days: 90
+calibration:
+  ask_probability: true
+  min_reviews_for_chart: 20
+audit_trail: true

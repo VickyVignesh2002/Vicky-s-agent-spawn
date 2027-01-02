@@ -1,0 +1,8 @@
+sci: literature-review
+sci: paper-lookup
+sci: citation-management
+sci: scientific-critical-thinking
+sci: peer-review
+sci: pyzotero
+ali: litreview
+local: research-paper-expert

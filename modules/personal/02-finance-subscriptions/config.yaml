@@ -1,0 +1,19 @@
+# Settings for P2 Finance and subscriptions
+enabled: true
+privacy: private             # statements stay with local scripts and local models
+gate: G1
+currency:
+  main: INR
+  also_show: [OMR]
+import:
+  folder: workspace/p2/statements
+  delete_after_import: false
+renewals:
+  warn_days: [14, 7, 1]
+  trial_warn_days: [3, 1]
+audit:
+  unused_after_days: 45
+  price_rise_percent: 5
+recommend:
+  prefer_open_source: true
+  max_monthly_total: null    # your limit for all subscriptions

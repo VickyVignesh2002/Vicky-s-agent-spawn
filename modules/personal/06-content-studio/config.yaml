@@ -1,0 +1,16 @@
+# Settings for P6 Content studio
+enabled: true
+gate: G2                     # all four checkers for public content
+privacy: private             # drafts stay private until you approve them
+style:
+  samples: []                # files or links you wrote
+  tone: [clear, practical]
+  avoid: [hype, long introductions]
+channels:
+  website:    { mode: draft }   # draft, copy or publish_after_approval
+  short_post: { mode: copy, max_characters: 280 }
+  newsletter: { mode: copy }
+topics: []                   # for example: local AI, agents, computer vision
+confidential_terms: []       # client and project names that must never appear
+approval:
+  A2: ask                    # publishing and replying

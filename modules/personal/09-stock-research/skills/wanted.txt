@@ -1,0 +1,10 @@
+fin: equity-research/idea-generation
+fin: equity-research/earnings-analysis
+fin: equity-research/thesis-tracker
+fin: equity-research/catalyst-calendar
+fin: financial-analysis/dcf-model
+fin: financial-analysis/comps-analysis
+wsh: backtesting-frameworks
+wsh: risk-metrics-calculation
+wsh: forecast-audit
+local: india-trade-check

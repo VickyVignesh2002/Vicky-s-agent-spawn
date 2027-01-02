@@ -1,0 +1,24 @@
+# Settings for W2 Lead researcher
+enabled: true
+privacy: work               # public company pages are public
+gate: G2                    # G3 for first contact and prices
+icp:
+  sectors: []               # please fill in
+  countries: []
+  company_size: {min: null, max: null}
+  must_have: []
+  exclude: []
+scoring:                    # must add up to 100
+  fit: 35
+  need: 30
+  timing: 20
+  reach: 15
+  call_first_above: 70
+outreach:
+  tone: short and friendly
+  max_words: 120
+  max_drafts_per_day: 10
+  follow_ups: 2
+hygiene:
+  recheck_after_days: 90
+  archive_after_days: 365

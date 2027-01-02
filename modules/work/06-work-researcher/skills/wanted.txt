@@ -1,0 +1,9 @@
+kwp: legal/review-contract
+kwp: legal/compliance-check
+kwp: legal/legal-risk-assessment
+kwp: finance/financial-statements
+kwp: engineering/system-design
+ali: gdpr-dsgvo-expert
+ali: eu-ai-act-specialist
+ali: dossier
+wsh: market-sizing-analysis

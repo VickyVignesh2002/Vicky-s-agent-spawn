@@ -1,0 +1,7 @@
+kwp: engineering/deploy-checklist
+kwp: operations/status-report
+kwp: small-business/proposal-builder
+kwp: sales/close-plan
+mkt: launch
+mkt: offers
+ali: contract-and-proposal-writer

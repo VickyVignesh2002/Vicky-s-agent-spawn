@@ -1,0 +1,21 @@
+# Settings for P3 Email assistant
+enabled: true
+privacy: private
+gate: G1                     # G2 for jobs, contracts and money
+labels: [Needs reply, Waiting, Jobs, Bills, Work, Read later, Newsletters]
+vip: []                      # addresses always shown first
+protected_senders: []        # never cleaned or unsubscribed
+tone:
+  default: "friendly, short, clear"
+  sign_off: "Regards, {name}"   # name comes from config/profile.local.yaml
+follow_up:
+  nudge_after_days: 3
+  max_nudges: 2
+bulk:
+  max_per_batch: 200
+  delete_mode: trash         # never permanent
+unsubscribe:
+  suggest_after_unopened: 10
+approval:
+  send: ask                  # cannot be changed to auto
+  unsubscribe: ask

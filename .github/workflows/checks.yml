@@ -1,0 +1,48 @@
+name: Safety checks
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+  schedule:
+    - cron: "17 4 * * 1"   # every Monday, to catch newly reported holes in packages
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: checks-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  checks:
+    runs-on: windows-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1   # v7.0.1
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+      - uses: astral-sh/setup-uv@36300bab3f61b84e19f32b6bd26b7897f3c7e951   # v10.4.2
+      - name: Install the locked packages
+        run: uv sync --locked
+      - name: Tests
+        run: uv run --no-sync python -m pytest -q
+      - name: Modules and copies fit together
+        run: uv run --no-sync python tools/build/check.py
+      - name: No keys or private files in Git
+        run: uv run --no-sync python tools/guard/scan.py --tree
+      - name: No keys in the new commits
+        if: github.event_name == 'pull_request'
+        env:
+          BASE: ${{ github.event.pull_request.base.sha }}
+          HEAD: ${{ github.event.pull_request.head.sha }}
+        run: uv run --no-sync python tools/guard/scan.py --range "$env:BASE..$env:HEAD"
+      - name: Known holes in packages
+        shell: bash
+        run: |
+          uv export --quiet --locked --no-hashes --format requirements-txt -o "$RUNNER_TEMP/req.txt"
+          uvx pip-audit==2.9.0 --no-deps --disable-pip -r "$RUNNER_TEMP/req.txt"
+      - name: Unsafe code patterns
+        run: uvx bandit==1.8.6 -q -r tools --severity-level medium --confidence-level medium

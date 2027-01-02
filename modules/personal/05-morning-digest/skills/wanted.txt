@@ -1,0 +1,4 @@
+kwp: sales/daily-briefing
+kwp: enterprise-search/digest
+ali: pulse
+local: anthropic-skills:morning

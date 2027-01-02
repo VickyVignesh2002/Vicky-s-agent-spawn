@@ -1,0 +1,21 @@
+# Settings for P4 File organizer
+enabled: true
+privacy: private               # file content stays with local models
+gate: G0                       # G1 for names and groups made by a model
+folders:
+  - "~/Downloads"              # ~ is your Windows user folder
+never_touch: ["C:/Windows", "C:/Program Files", "C:/Program Files (x86)", "**/.git/**"]
+naming: "{date}_{topic}"
+max_files_per_plan: 200
+rules: []                      # example: {match: "*invoice*", target: "Finance/Invoices"}
+quarantine:
+  path: "V:/HiveFiles/Quarantine"
+  keep_days: 30
+archive:
+  path: "D:/Archive"           # D is a USB drive. Archive and backup only.
+  after_days_unused: 365
+telegram:
+  outbox: "J:/Telegram-Outbox"
+  max_object_gb: 2
+  require_second_copy: true
+  agents_read_telegram: false  # Telegram terms limit AI use of its data

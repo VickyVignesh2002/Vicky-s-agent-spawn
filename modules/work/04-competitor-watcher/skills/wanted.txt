@@ -1,0 +1,7 @@
+kwp: sales/competitive-intelligence
+kwp: marketing/competitive-brief
+mkt: competitor-profiling
+mkt: competitors
+mkt: sales-enablement
+ali: competitive-teardown
+wsh: competitive-landscape
